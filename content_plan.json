@@ -1,144 +1,92 @@
-{
-  "lessons": [
-    {
-      "chapter": "Chapter 21",
-      "part": "Lesson 21",
-      "title": "Fine-Tuning LLMs: Teaching an AI New Tricks (Sending Your AI to Specialized School)",
-      "status": "complete",
-      "youtube_id": "Sz5BBAHMPPw"
-    },
-    {
-      "chapter": "Chapter 21",
-      "part": "Lesson 22",
-      "title": "Parameter-Efficient Fine-Tuning (PEFT) and LoRA: Upgrading Your AI on a Budget (Adding Post-it Notes to a Textbook)",
-      "status": "complete",
-      "youtube_id": "wGP23X4Bdzw"
-    },
-    {
-      "chapter": "Chapter 22",
-      "part": "Lesson 23",
-      "title": "Evaluating AI Outputs: How Do We Know Our AI is Doing a Good Job? (The AI Report Card)",
-      "status": "complete",
-      "youtube_id": "MUAwZ3EAbyc"
-    },
-    {
-      "chapter": "Chapter 22",
-      "part": "Lesson 24",
-      "title": "AI Safety, Guardrails, and Alignment: Keeping Your AI Polite and Safe (Teaching Your AI Good Manners)",
-      "status": "complete",
-      "youtube_id": "HPU8tBlSIfE"
-    },
-    {
-      "chapter": "Chapter 23",
-      "part": "Lesson 25",
-      "title": "Prompt Injection and Security Vulnerabilities: When AI Gets Tricked (The Digital Trojan Horse)",
-      "status": "complete",
-      "youtube_id": "cIDKbNodZaU"
-    },
-    {
-      "chapter": "Chapter 23",
-      "part": "Lesson 26",
-      "title": "Optimizing Latency and Cost in AI Apps: Making AI Fast and Affordable (Squeezing Every Drop of Juice from Your AI Budget)",
-      "status": "complete",
-      "youtube_id": "ZiwOqoxn6GI"
-    },
-    {
-      "chapter": "Chapter 24",
-      "part": "Lesson 27",
-      "title": "Local LLMs: Running AI on Your Own Laptop (Your Private AI Brain)",
-      "status": "complete",
-      "youtube_id": "Vlc-mx-2h1s"
-    },
-    {
-      "chapter": "Chapter 24",
-      "part": "Lesson 28",
-      "title": "Ollama and Llama.cpp: The Easy Way to Run Local Models (Your Personal AI Workshop)",
-      "status": "complete",
-      "youtube_id": "FTt0kp-I_y4"
-    },
-    {
-      "chapter": "Chapter 25",
-      "part": "Lesson 29",
-      "title": "Diffusion Models: How AI Generates Stunning Images (The AI Artist with an Eraser)",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": "Chapter 25",
-      "part": "Lesson 30",
-      "title": "Audio and Speech AI: Giving Your Code Ears and a Voice (Talking to Your Computer Like Star Trek)",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": "Chapter 26",
-      "part": "Lesson 31",
-      "title": "GraphRAG: Connecting the Dots with Knowledge Graphs (An AI Detective with a Crime Board)",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": "Chapter 26",
-      "part": "Lesson 32",
-      "title": "Advanced RAG Strategies: Hybrid Search, Re-ranking, and Query Rewriting (Super-charging Your AI's Research Team)",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": "Chapter 27",
-      "part": "Lesson 33",
-      "title": "Building Autonomous Coding Assistants: AI That Writes Its Own Code (An Intern Who Never Sleeps)",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": "Chapter 27",
-      "part": "Lesson 34",
-      "title": "Function Calling and Structured Outputs: Making AI Speak JSON (Teaching an AI to Fill Out Forms)",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": "Chapter 28",
-      "part": "Lesson 35",
-      "title": "Vector Math Deep Dive: Cosine Similarity and Dimensionality Reduction (Mapping Meaning in Space)",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": "Chapter 28",
-      "part": "Lesson 36",
-      "title": "Quantization: Shrinking Giant AI Models Without Losing Their Smarts (Compressing a Genius into a Smartphone)",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": "Chapter 29",
-      "part": "Lesson 37",
-      "title": "Building Real-Time Streaming AI Apps: Websockets and Token Streams (Watching Your AI Think in Real-Time)",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": "Chapter 29",
-      "part": "Lesson 38",
-      "title": "Monitoring and Observability for AI: Debugging the Black Box (An X-Ray Machine for Your AI App)",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": "Chapter 30",
-      "part": "Lesson 39",
-      "title": "The Future of AI Engineering: Where is the Industry Heading? (Peering Over the Horizon)",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": "Chapter 30",
-      "part": "Lesson 40",
-      "title": "Your Capstone Project: Building a Full-Stack Autonomous AI Product from Scratch (Graduation Day)",
-      "status": "pending",
-      "youtube_id": null
-    }
-  ]
-}
+[
+  {
+    "chapter": "Chapter 1: Everyday AI Productivity",
+    "lesson_number": 1,
+    "title": "10 ChatGPT Prompts That Save 10 Hours Every Week",
+    "status": "pending"
+  },
+  {
+    "chapter": "Chapter 1: Everyday AI Productivity",
+    "lesson_number": 2,
+    "title": "How to Automate Excel and Google Sheets Using AI",
+    "status": "pending"
+  },
+  {
+    "chapter": "Chapter 1: Everyday AI Productivity",
+    "lesson_number": 3,
+    "title": "Write Emails 5x Faster: Best AI Writing Workflows for Work",
+    "status": "pending"
+  },
+  {
+    "chapter": "Chapter 1: Everyday AI Productivity",
+    "lesson_number": 4,
+    "title": "How to Summarize 100-Page PDFs and Books in 60 Seconds",
+    "status": "pending"
+  },
+  {
+    "chapter": "Chapter 1: Everyday AI Productivity",
+    "lesson_number": 5,
+    "title": "AI Meeting Assistants: Never Take Manual Notes Again",
+    "status": "pending"
+  },
+  {
+    "chapter": "Chapter 2: AI for Career & Income",
+    "lesson_number": 6,
+    "title": "How to Build a Winning Resume and Cover Letter with AI",
+    "status": "pending"
+  },
+  {
+    "chapter": "Chapter 2: AI for Career & Income",
+    "lesson_number": 7,
+    "title": "5 Realistic AI Side Hustles You Can Start with Zero Budget",
+    "status": "pending"
+  },
+  {
+    "chapter": "Chapter 2: AI for Career & Income",
+    "lesson_number": 8,
+    "title": "Best Free AI Tools for Small Business Owners",
+    "status": "pending"
+  },
+  {
+    "chapter": "Chapter 2: AI for Career & Income",
+    "lesson_number": 9,
+    "title": "How to Create Professional Presentations in 2 Minutes with AI",
+    "status": "pending"
+  },
+  {
+    "chapter": "Chapter 2: AI for Career & Income",
+    "lesson_number": 10,
+    "title": "AI for Freelancers: How to Deliver Client Work Twice as Fast",
+    "status": "pending"
+  },
+  {
+    "chapter": "Chapter 3: Mastering AI Tools",
+    "lesson_number": 11,
+    "title": "ChatGPT vs Claude vs Gemini: Which AI Should You Actually Use?",
+    "status": "pending"
+  },
+  {
+    "chapter": "Chapter 3: Mastering AI Tools",
+    "lesson_number": 12,
+    "title": "Prompt Engineering Secrets: How to Get 10x Better AI Answers",
+    "status": "pending"
+  },
+  {
+    "chapter": "Chapter 3: Mastering AI Tools",
+    "lesson_number": 13,
+    "title": "How to Build Your Own Custom AI Assistant Without Coding",
+    "status": "pending"
+  },
+  {
+    "chapter": "Chapter 3: Mastering AI Tools",
+    "lesson_number": 14,
+    "title": "Best AI Tools for Research and Fact-Checking in 2026",
+    "status": "pending"
+  },
+  {
+    "chapter": "Chapter 3: Mastering AI Tools",
+    "lesson_number": 15,
+    "title": "AI Privacy and Safety: What You Should Never Share with Chatbots",
+    "status": "pending"
+  }
+]
