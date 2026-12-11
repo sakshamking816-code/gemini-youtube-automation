@@ -1,18 +1,26 @@
 # FILE: src/generator.py
-# HIGH-RETENTION VERSION: Natural US Neural Voice, Bright Pixabay Visuals, Glass Card UI & Smooth Zoom Motion.
+# VIRAL RETENTION ENGINE: Real Moving Pixabay HD Video Clips + Word-by-Word Popping Subtitles + Fast Cuts.
 
 import os
 import json
 import time
 import random
 import asyncio
+import tempfile
 import requests
 import edge_tts
-from io import BytesIO
 from google import genai
-from moviepy.editor import AudioFileClip, ImageClip, CompositeAudioClip, concatenate_videoclips, vfx
+from moviepy.editor import (
+    AudioFileClip,
+    VideoFileClip,
+    ImageClip,
+    CompositeVideoClip,
+    CompositeAudioClip,
+    concatenate_videoclips,
+    vfx,
+)
 from moviepy.config import change_settings
-from PIL import Image, ImageDraw, ImageFont, ImageFilter
+from PIL import Image, ImageDraw, ImageFont
 from pathlib import Path
 from pydub import AudioSegment
 import imageio_ffmpeg
@@ -23,364 +31,404 @@ AudioSegment.converter = imageio_ffmpeg.get_ffmpeg_exe()
 ASSETS_PATH = Path("assets")
 FONT_FILE = ASSETS_PATH / "fonts/arial.ttf"
 BACKGROUND_MUSIC_PATH = ASSETS_PATH / "music/bg_music.mp3"
-FALLBACK_THUMBNAIL_FONT = ImageFont.load_default()
 YOUR_NAME = "Saksham"
 
-# Natural American English YouTuber Voice (Microsoft Edge Neural TTS - 100% Free)
+# Energetic American YouTuber Voice
 VOICE_NAME = "en-US-AndrewNeural"
-
-TTS_MAX_ATTEMPTS = 4
-TTS_BACKOFF_SECONDS = 3
 
 if os.name == 'posix':
     change_settings({"IMAGEMAGICK_BINARY": "/usr/bin/convert"})
 
 
-def get_background_image(query, video_type):
-    """Fetches a vibrant, high-resolution image from Pixabay."""
+def download_pixabay_video(query, video_type, temp_dir):
+    """Downloads a real moving HD stock video clip from Pixabay."""
     pixabay_api_key = os.getenv("PIXABAY_API_KEY")
     if not pixabay_api_key:
-        print("⚠️ PIXABAY_API_KEY not found. Using gradient fallback.")
+        print("⚠️ PIXABAY_API_KEY missing!")
         return None
 
-    orientation = 'horizontal' if video_type == 'long' else 'vertical'
-    clean_words = [w for w in query.split() if len(w) > 2][:3]
-    short_query = " ".join(clean_words) if clean_words else "artificial intelligence"
+    clean_words = [w for w in query.split() if len(w) > 2][:2]
+    short_query = " ".join(clean_words) if clean_words else "technology"
 
-    fallback_queries = [
+    search_terms = [
         short_query,
-        "futuristic technology",
         "artificial intelligence",
-        "abstract neon digital",
-        "coding computer screen"
+        "coding programming",
+        "futuristic data",
+        "cyber technology",
     ]
 
-    for search_term in fallback_queries:
+    for term in search_terms:
         try:
             params = {
                 "key": pixabay_api_key,
-                "q": search_term,
-                "image_type": "photo",
-                "orientation": orientation,
+                "q": term,
+                "video_type": "film",
                 "safesearch": "true",
-                "per_page": 10
+                "per_page": 10,
             }
-            response = requests.get("https://pixabay.com/api/", params=params, timeout=15)
-            response.raise_for_status()
-            data = response.json()
-            hits = data.get("hits", [])
-            if hits:
-                chosen = random.choice(hits)
-                image_url = chosen.get("largeImageURL") or chosen.get("webformatURL")
-                image_response = requests.get(image_url, timeout=15)
-                image_response.raise_for_status()
-                print(f"🖼️ Pixabay background loaded for: '{search_term}'")
-                return Image.open(BytesIO(image_response.content)).convert("RGBA")
+            resp = requests.get("https://pixabay.com/api/videos/", params=params, timeout=15)
+            resp.raise_for_status()
+            hits = resp.json().get("hits", [])
+            if not hits:
+                continue
+
+            random.shuffle(hits)
+            for hit in hits:
+                videos = hit.get("videos", {})
+                # Pick medium/large MP4 (fast download, crisp HD quality)
+                vid_info = videos.get("medium") or videos.get("large") or videos.get("small")
+                if not vid_info or not vid_info.get("url"):
+                    continue
+
+                vid_url = vid_info["url"]
+                local_path = Path(temp_dir) / f"bg_{random.randint(10000, 99999)}.mp4"
+                with requests.get(vid_url, stream=True, timeout=25) as r:
+                    r.raise_for_status()
+                    with open(local_path, "wb") as f:
+                        for chunk in r.iter_content(chunk_size=65536):
+                            f.write(chunk)
+
+                print(f"🎥 Downloaded moving HD video clip for: '{term}'")
+                return str(local_path)
         except Exception as e:
-            print(f"⚠️ Pixabay lookup failed for '{search_term}': {e}")
+            print(f"⚠️ Pixabay video fetch failed for '{term}': {e}")
             continue
 
     return None
 
 
-async def _generate_edge_tts(text, temp_mp3_path):
-    communicate = edge_tts.Communicate(text, VOICE_NAME, rate="+4%")
-    await communicate.save(temp_mp3_path)
+async def _tts_with_word_timings(text, mp3_path):
+    """Generates speech AND captures exact start/end timestamps for every spoken phrase."""
+    communicate = edge_tts.Communicate(text, VOICE_NAME, rate="+8%")
+    word_events = []
+
+    with open(mp3_path, "wb") as audio_file:
+        async for chunk in communicate.stream():
+            if chunk["type"] == "audio":
+                audio_file.write(chunk["data"])
+            elif chunk["type"] == "WordBoundary":
+                start_sec = chunk["offset"] / 10_000_000.0
+                dur_sec = chunk["duration"] / 10_000_000.0
+                word_events.append({
+                    "word": chunk["text"],
+                    "start": start_sec,
+                    "end": start_sec + max(dur_sec, 0.15)
+                })
+    return word_events
+
+
+def text_to_speech_with_captions(text, output_path):
+    """Creates WAV audio + saves word-level timing JSON sidecar for dynamic captions."""
+    print("🎤 Generating energetic US voiceover with word-sync captions...")
+    temp_mp3 = str(output_path).replace('.mp3', '_temp.mp3')
+    wav_path = output_path.with_suffix('.wav')
+    timing_path = output_path.with_suffix('.json')
+
+    for attempt in range(1, 5):
+        try:
+            word_events = asyncio.run(_tts_with_word_timings(text, temp_mp3))
+            if not os.path.exists(temp_mp3) or os.path.getsize(temp_mp3) < 1024:
+                raise RuntimeError("Empty audio generated.")
+
+            audio = AudioSegment.from_mp3(temp_mp3)
+            audio.export(str(wav_path), format="wav", codec="pcm_s16le")
+            os.remove(temp_mp3)
+
+            with open(timing_path, "w", encoding="utf-8") as f:
+                json.dump(word_events, f)
+
+            return wav_path
+        except Exception as e:
+            if os.path.exists(temp_mp3):
+                os.remove(temp_mp3)
+            if attempt == 4:
+                raise
+            time.sleep(2 * attempt)
 
 
 def text_to_speech(text, output_path):
-    """Converts text to natural human-like US speech using Edge Neural TTS."""
-    print(f"🎤 Generating natural US voiceover...")
-    temp_mp3_path = str(output_path).replace('.mp3', '_temp.mp3')
-    wav_path = str(output_path.with_suffix('.wav'))
-
-    for attempt in range(1, TTS_MAX_ATTEMPTS + 1):
-        try:
-            asyncio.run(_generate_edge_tts(text, temp_mp3_path))
-
-            if not os.path.exists(temp_mp3_path) or os.path.getsize(temp_mp3_path) < 1024:
-                raise RuntimeError("Empty audio file generated by Edge TTS.")
-
-            audio = AudioSegment.from_mp3(temp_mp3_path)
-            audio.export(wav_path, format="wav", codec="pcm_s16le")
-            os.remove(temp_mp3_path)
-
-            print(f"✅ Natural voiceover created successfully!")
-            return Path(wav_path)
-
-        except Exception as e:
-            if os.path.exists(temp_mp3_path):
-                os.remove(temp_mp3_path)
-
-            if attempt == TTS_MAX_ATTEMPTS:
-                print(f"❌ ERROR: Failed to generate speech after {TTS_MAX_ATTEMPTS} attempts: {e}")
-                raise
-
-            delay = TTS_BACKOFF_SECONDS * attempt
-            print(f"⚠️ TTS attempt {attempt}/{TTS_MAX_ATTEMPTS} failed ({e}). Retrying in {delay}s...")
-            time.sleep(delay)
+    """Compatibility wrapper used by main.py."""
+    return text_to_speech_with_captions(text, output_path)
 
 
 def generate_curriculum(previous_titles=None):
-    """Generates an engaging, high-retention curriculum using Gemini."""
-    print("🤖 Generating a new engaging curriculum...")
-    try:
-        client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
+    """Generates viral, curiosity-gap tech video topics."""
+    print("🤖 Generating viral curriculum topics...")
+    client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
+    history = ""
+    if previous_titles:
+        formatted = "\n".join([f"{i+1}. {t}" for i, t in enumerate(previous_titles)])
+        history = f"Already covered:\n{formatted}\nGenerate brand new topics.\n"
 
-        history = ""
-        if previous_titles:
-            formatted = "\n".join([f"{i+1}. {t}" for i, t in enumerate(previous_titles)])
-            history = f"The following lessons have already been created:\n{formatted}\n\nContinue with fresh, exciting next-level topics.\n"
-
-        prompt = f"""
-        You are a top US tech YouTuber creating a high-retention series called 'AI for Developers by {YOUR_NAME}'.
-        {history}
-        Generate 20 curiosity-driven, practical lesson titles that hook viewers immediately (avoid boring textbook titles).
-        Cover modern Generative AI, AI Agents, RAG, Local LLMs, Prompt Engineering, LangGraph, and real-world AI apps.
-
-        Respond with ONLY a valid JSON object containing a key "lessons" (list of 20 objects).
-        Each object must have: "chapter", "part", "title", "status" ("pending"), and "youtube_id" (null).
-        """
-        response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
-        json_string = response.text.strip().replace("```json", "").replace("```", "")
-        curriculum = json.loads(json_string)
-        print("✅ New curriculum generated successfully!")
-        return curriculum
-    except Exception as e:
-        print(f"❌ CRITICAL ERROR: Failed to generate curriculum. {e}")
-        raise
+    prompt = f"""
+    You are a viral US tech YouTuber (like Fireship). Create 20 high-curiosity video topics for 'AI for Developers by {YOUR_NAME}'.
+    {history}
+    Make titles punchy, intriguing, and modern (e.g., 'How AI Agents Actually Think', 'Why Vector Databases Changed Everything', 'Build Local AI Without Cloud APIs').
+    Respond ONLY with valid JSON: {{"lessons": [{{"chapter": 1, "part": 1, "title": "...", "status": "pending", "youtube_id": null}}]}}
+    """
+    response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
+    clean = response.text.strip().replace("```json", "").replace("```", "")
+    return json.loads(clean)
 
 
 def generate_lesson_content(lesson_title):
-    """Generates punchy, conversational, high-retention slides and script."""
-    print(f"🤖 Generating engaging script for: '{lesson_title}'...")
-    try:
-        client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
-        prompt = f"""
-        You are a top US tech YouTuber (like Fireship or Matt Wolfe) creating a fast-paced, super engaging video on '{lesson_title}' for the series 'AI for Developers by {YOUR_NAME}'.
+    """Generates fast-paced, punchy YouTube script with strong hooks."""
+    print(f"🤖 Writing high-retention script for: '{lesson_title}'...")
+    client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
+    prompt = f"""
+    You are Fireship creating a fast-paced, high-energy tech video on '{lesson_title}' for 'AI for Developers by {YOUR_NAME}'.
 
-        Rules for high retention:
-        - Write conversational, energetic spoken English (no robotic textbook phrasing).
-        - Keep each slide's text concise and punchy (25 to 40 words max per slide) so it looks clean on screen and moves fast.
-        - Start Slide 1 with a strong hook explaining why this matters right now.
+    Rules:
+    - NO boring intros like "Welcome back to another video". Start Slide 1 with a shocking fact or bold hook!
+    - Short, punchy spoken sentences (20-32 words per slide) so the pacing feels super fast.
+    - Each slide title should be a 2-4 word visual keyword/headline (e.g., "The Hidden Bottleneck", "How Tokens Work", "Real World Demo").
 
-        Generate ONLY valid JSON with three keys:
-        1. "long_form_slides": List of 7 to 8 slide objects, each with "title" (3-6 catchy words) and "content" (punchy 25-40 word explanation).
-        2. "short_form_highlight": A high-energy 2-sentence hook for a YouTube Short.
-        3. "hashtags": 5 to 7 space-separated hashtags (e.g., "#AI #Developers #Tech #GenerativeAI #Coding").
-        """
-        response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
-        json_string = response.text.strip().replace("```json", "").replace("```", "")
-        content = json.loads(json_string)
-        print("✅ Lesson content generated successfully.")
-        return content
-    except Exception as e:
-        print(f"❌ ERROR: Failed to generate lesson content: {e}")
-        raise
+    Return ONLY valid JSON with:
+    1. "long_form_slides": 8 slide objects with "title" and "content".
+    2. "short_form_highlight": Punchy 25-word viral hook for a YouTube Short.
+    3. "hashtags": 6 trending space-separated hashtags.
+    """
+    response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
+    clean = response.text.strip().replace("```json", "").replace("```", "")
+    return json.loads(clean)
 
 
 def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title=None, slide_number=0, total_slides=0):
-    """Generates a modern glass-card slide with vibrant Pixabay background visibility."""
+    """Generates bold, clickable thumbnails and stores slide metadata for video rendering."""
     output_dir.mkdir(exist_ok=True, parents=True)
     is_thumbnail = thumbnail_title is not None
-
     width, height = (1920, 1080) if video_type == 'long' else (1080, 1920)
-    title = thumbnail_title if is_thumbnail else slide_content.get("title", "")
-    bg_image = get_background_image(title, video_type)
 
-    if not bg_image:
-        bg_image = Image.new('RGBA', (width, height), color=(15, 23, 42, 255))
-    else:
-        # Center-crop to exact aspect ratio so image never looks stretched
-        bg_ratio = bg_image.width / bg_image.height
-        target_ratio = width / height
-        if bg_ratio > target_ratio:
-            new_w = int(bg_image.height * target_ratio)
-            left = (bg_image.width - new_w) // 2
-            bg_image = bg_image.crop((left, 0, left + new_w, bg_image.height))
-        else:
-            new_h = int(bg_image.width / target_ratio)
-            top = (bg_image.height - new_h) // 2
-            bg_image = bg_image.crop((0, top, bg_image.width, top + new_h))
-        bg_image = bg_image.resize((width, height), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.5))
+    if is_thumbnail:
+        # High-contrast clickable thumbnail
+        img = Image.new("RGB", (width, height), (10, 14, 26))
+        draw = ImageDraw.Draw(img)
+        # Glowing cyan/purple accent border
+        draw.rectangle([24, 24, width - 24, height - 24], outline=(56, 189, 248), width=12)
+        try:
+            font = ImageFont.truetype(str(FONT_FILE), 95 if video_type == 'long' else 105)
+            badge_font = ImageFont.truetype(str(FONT_FILE), 42)
+        except IOError:
+            font = badge_font = ImageFont.load_default()
 
-    # Light tint so Pixabay background remains vivid and clearly visible
-    tint_alpha = 85 if not is_thumbnail else 105
-    darken_layer = Image.new('RGBA', (width, height), (8, 12, 24, tint_alpha))
-    composed = Image.alpha_composite(bg_image, darken_layer)
+        draw.text((80, 75), f"AI FOR DEVELOPERS • {YOUR_NAME.upper()}", font=badge_font, fill=(56, 189, 248))
 
-    # Draw a sleek dark-glass card in the center for crisp readability
-    overlay = Image.new('RGBA', (width, height), (0, 0, 0, 0))
-    overlay_draw = ImageDraw.Draw(overlay)
-
-    if not is_thumbnail:
-        card_margin_x = int(width * 0.08)
-        card_top = int(height * 0.14)
-        card_bottom = int(height * 0.88)
-        # Glass panel
-        overlay_draw.rounded_rectangle(
-            [card_margin_x, card_top, width - card_margin_x, card_bottom],
-            radius=32,
-            fill=(12, 18, 32, 195),
-            outline=(56, 189, 248, 220),
-            width=4
-        )
-        # Cyan top accent bar inside card
-        overlay_draw.rounded_rectangle(
-            [card_margin_x + 40, card_top + 28, card_margin_x + 220, card_top + 38],
-            radius=5,
-            fill=(56, 189, 248, 255)
-        )
-    else:
-        # Bold center banner for thumbnail
-        overlay_draw.rounded_rectangle(
-            [int(width * 0.08), int(height * 0.28), int(width * 0.92), int(height * 0.72)],
-            radius=36,
-            fill=(10, 15, 28, 200),
-            outline=(56, 189, 248, 255),
-            width=6
-        )
-
-    final_bg = Image.alpha_composite(composed, overlay).convert("RGB")
-    draw = ImageDraw.Draw(final_bg)
-
-    try:
-        title_font = ImageFont.truetype(str(FONT_FILE), 72 if video_type == 'long' else 82)
-        content_font = ImageFont.truetype(str(FONT_FILE), 44 if video_type == 'long' else 52)
-        footer_font = ImageFont.truetype(str(FONT_FILE), 26 if video_type == 'long' else 34)
-    except IOError:
-        title_font = content_font = footer_font = FALLBACK_THUMBNAIL_FONT
-
-    if not is_thumbnail:
-        card_margin_x = int(width * 0.08)
-        card_top = int(height * 0.14)
-        card_bottom = int(height * 0.88)
-        text_max_width = width - (card_margin_x * 2) - 120
-
-        # Wrap Title
-        words = title.split()
-        title_lines = []
-        current_line = ""
-        for word in words:
-            test_line = f"{current_line} {word}".strip()
-            if draw.textbbox((0, 0), test_line, font=title_font)[2] < text_max_width:
-                current_line = test_line
-            else:
-                title_lines.append(current_line)
-                current_line = word
-        title_lines.append(current_line)
-
-        y_cursor = card_top + 65
-        for line in title_lines:
-            draw.text((card_margin_x + 60, y_cursor), line, font=title_font, fill=(56, 189, 248))
-            y_cursor += title_font.getbbox("A")[3] + 16
-
-        y_cursor += 25
-
-        # Wrap Body Content
-        content = slide_content.get("content", "")
-        words = content.split()
-        lines = []
-        current_line = ""
-        for word in words:
-            test_line = f"{current_line} {word}".strip()
-            if draw.textbbox((0, 0), test_line, font=content_font)[2] < text_max_width:
-                current_line = test_line
-            else:
-                lines.append(current_line)
-                current_line = word
-        lines.append(current_line)
-
-        for line in lines:
-            draw.text((card_margin_x + 60, y_cursor), line, font=content_font, fill=(245, 248, 255))
-            y_cursor += content_font.getbbox("A")[3] + 20
-
-        # Clean Bottom Metadata inside Card
-        draw.text(
-            (card_margin_x + 60, card_bottom - 55),
-            f"AI FOR DEVELOPERS  •  {YOUR_NAME.upper()}",
-            font=footer_font,
-            fill=(148, 163, 184)
-        )
-        if total_slides > 0:
-            slide_num_text = f"{slide_number:02d} / {total_slides:02d}"
-            bbox = draw.textbbox((0, 0), slide_num_text, font=footer_font)
-            draw.text(
-                (width - card_margin_x - 60 - bbox[2], card_bottom - 55),
-                slide_num_text,
-                font=footer_font,
-                fill=(56, 189, 248)
-            )
-    else:
-        # Thumbnail Text Wrapping
-        words = title.split()
-        t_lines = []
-        curr = ""
-        for word in words:
-            test = f"{curr} {word}".strip()
-            if draw.textbbox((0, 0), test, font=title_font)[2] < width * 0.76:
+        words = thumbnail_title.upper().split()
+        lines, curr = [], ""
+        for w in words:
+            test = f"{curr} {w}".strip()
+            if draw.textbbox((0, 0), test, font=font)[2] < width * 0.85:
                 curr = test
             else:
-                t_lines.append(curr)
-                curr = word
-        t_lines.append(curr)
+                lines.append(curr)
+                curr = w
+        lines.append(curr)
 
-        line_h = title_font.getbbox("A")[3] + 18
-        y_start = (height - len(t_lines) * line_h) / 2
-        for line in t_lines:
-            bbox = draw.textbbox((0, 0), line, font=title_font)
+        y = (height - len(lines) * 120) / 2 + 20
+        for line in lines:
+            bbox = draw.textbbox((0, 0), line, font=font)
             x = (width - (bbox[2] - bbox[0])) / 2
-            draw.text((x, y_start), line, font=title_font, fill=(255, 255, 255), stroke_width=3, stroke_fill="black")
-            y_start += line_h
+            draw.text((x, y), line, font=font, fill=(255, 255, 255), stroke_width=4, stroke_fill=(0, 0, 0))
+            y += 120
 
-    file_prefix = "thumbnail" if is_thumbnail else f"slide_{slide_number:02d}"
-    path = output_dir / f"{file_prefix}.png"
-    final_bg.save(path)
-    return str(path)
+        thumb_path = output_dir / "thumbnail.png"
+        img.save(thumb_path)
+        return str(thumb_path)
+
+    # Save slide metadata JSON so create_video builds a real moving video scene for this slide
+    meta_path = output_dir / f"slide_{slide_number:02d}.json"
+    meta = {
+        "title": slide_content.get("title", ""),
+        "content": slide_content.get("content", ""),
+        "slide_number": slide_number,
+        "total_slides": total_slides,
+    }
+    with open(meta_path, "w", encoding="utf-8") as f:
+        json.dump(meta, f)
+    return str(meta_path)
+
+
+def _render_caption_banner(text, width, height, highlight=True):
+    """Renders crisp, viral-style bold popping caption PNG with black outline & drop shadow."""
+    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    try:
+        font = ImageFont.truetype(str(FONT_FILE), 76 if width > height else 86)
+    except IOError:
+        font = ImageFont.load_default()
+
+    words = text.upper().split()
+    lines, curr = [], ""
+    for w in words:
+        test = f"{curr} {w}".strip()
+        if draw.textbbox((0, 0), test, font=font)[2] < width * 0.84:
+            curr = test
+        else:
+            lines.append(curr)
+            curr = w
+    lines.append(curr)
+
+    line_h = font.getbbox("A")[3] + 22
+    total_h = len(lines) * line_h
+    y = int(height * 0.68) - (total_h // 2)
+
+    for line in lines:
+        bbox = draw.textbbox((0, 0), line, font=font)
+        x = (width - (bbox[2] - bbox[0])) // 2
+        # Dark pill behind caption for 100% readability over any bright video
+        pad_x, pad_y = 28, 12
+        draw.rounded_rectangle(
+            [x - pad_x, y - pad_y, x + (bbox[2] - bbox[0]) + pad_x, y + (bbox[3] - bbox[1]) + pad_y],
+            radius=18,
+            fill=(10, 14, 24, 210)
+        )
+        text_color = (250, 204, 21) if highlight else (255, 255, 255)  # Vibrant Yellow pop
+        draw.text((x, y), line, font=font, fill=text_color, stroke_width=4, stroke_fill=(0, 0, 0))
+        y += line_h
+
+    return img
+
+
+def _render_top_hud(title, slide_num, total_slides, width, height):
+    """Renders a sleek top topic badge + progress bar overlay."""
+    img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img)
+    try:
+        title_font = ImageFont.truetype(str(FONT_FILE), 44 if width > height else 52)
+        tag_font = ImageFont.truetype(str(FONT_FILE), 28 if width > height else 34)
+    except IOError:
+        title_font = tag_font = ImageFont.load_default()
+
+    # Top progress bar
+    if total_slides > 0:
+        progress_w = int(width * (slide_num / total_slides))
+        draw.rectangle([0, 0, width, 10], fill=(30, 41, 59, 200))
+        draw.rectangle([0, 0, progress_w, 10], fill=(56, 189, 248, 255))
+
+    # Top-left topic pill
+    label = f"  {title.upper()}  "
+    bbox = draw.textbbox((0, 0), label, font=title_font)
+    pill_w = (bbox[2] - bbox[0]) + 40
+    pill_h = (bbox[3] - bbox[1]) + 28
+    draw.rounded_rectangle([50, 45, 50 + pill_w, 45 + pill_h], radius=16, fill=(10, 15, 28, 205), outline=(56, 189, 248, 255), width=3)
+    draw.text((70, 57), label, font=title_font, fill=(255, 255, 255))
+
+    # Watermark tag bottom-right
+    wm = f"AI for Developers • {YOUR_NAME}"
+    wbbox = draw.textbbox((0, 0), wm, font=tag_font)
+    draw.text((width - (wbbox[2] - wbbox[0]) - 50, height - 65), wm, font=tag_font, fill=(226, 232, 240, 210))
+    return img
 
 
 def create_video(slide_paths, audio_paths, output_path, video_type):
-    """Creates an engaging video with smooth Ken Burns zoom motion and per-slide audio sync."""
-    print(f"🎬 Creating dynamic {video_type} video with smooth zoom motion...")
+    """Builds a high-retention video with real moving Pixabay HD clips & popping word captions."""
+    print(f"🎬 Rendering dynamic {video_type} video with moving clips & animated captions...")
+    w, h = (1920, 1080) if video_type == 'long' else (1080, 1920)
+    temp_dir = tempfile.mkdtemp(prefix="yt_clips_")
+    scene_clips = []
+    open_resources = []
+
     try:
-        if not slide_paths or not audio_paths or len(slide_paths) != len(audio_paths):
-            raise ValueError("Mismatch between slides and audio clips, or no slides provided.")
-
-        w, h = (1920, 1080) if video_type == 'long' else (1080, 1920)
-        image_clips = []
-
-        for i, (img_path, audio_path) in enumerate(zip(slide_paths, audio_paths)):
+        for idx, (slide_meta_path, audio_path) in enumerate(zip(slide_paths, audio_paths)):
             audio_clip = AudioFileClip(str(audio_path))
-            duration = audio_clip.duration + 0.4
+            open_resources.append(audio_clip)
+            duration = audio_clip.duration + 0.25
 
-            # Smooth Ken Burns zoom-in effect (1.0x -> 1.07x) so slides feel alive
-            img_clip = (
-                ImageClip(img_path)
-                .set_duration(duration)
-                .resize(lambda t, d=duration: 1.0 + 0.07 * (t / max(d, 0.1)))
-                .set_position(('center', 'center'))
-                .on_color(size=(w, h), color=(0, 0, 0), pos=('center', 'center'))
-                .set_audio(audio_clip)
-                .fadein(0.35)
-                .fadeout(0.35)
-            )
-            image_clips.append(img_clip)
+            # Load slide metadata
+            if str(slide_meta_path).endswith(".json") and os.path.exists(slide_meta_path):
+                with open(slide_meta_path, "r", encoding="utf-8") as f:
+                    meta = json.load(f)
+            else:
+                meta = {"title": "AI for Developers", "content": "", "slide_number": idx + 1, "total_slides": len(slide_paths)}
 
-        final_video = concatenate_videoclips(image_clips, method="compose")
+            title = meta.get("title", "AI Technology")
+            content_text = meta.get("content", "")
+
+            # 1. Build fast-cut moving video background (changes clip every ~4.5 seconds!)
+            bg_segments = []
+            remaining = duration
+            while remaining > 0.1:
+                seg_dur = min(4.5, remaining)
+                vid_file = download_pixabay_video(title, video_type, temp_dir)
+                if vid_file and os.path.exists(vid_file):
+                    vclip = VideoFileClip(vid_file).without_audio()
+                    open_resources.append(vclip)
+                    if vclip.duration < seg_dur:
+                        vclip = vclip.fx(vfx.loop, duration=seg_dur)
+                    else:
+                        max_start = max(0, vclip.duration - seg_dur)
+                        start_t = random.uniform(0, max_start)
+                        vclip = vclip.subclip(start_t, start_t + seg_dur)
+
+                    # Center-crop & resize to exact target resolution
+                    v_ratio = vclip.w / vclip.h
+                    t_ratio = w / h
+                    if v_ratio > t_ratio:
+                        vclip = vclip.resize(height=h)
+                    else:
+                        vclip = vclip.resize(width=w)
+                    vclip = vclip.crop(x_center=vclip.w / 2, y_center=vclip.h / 2, width=w, height=h)
+                    bg_segments.append(vclip)
+                else:
+                    # Fallback dark tech frame if network fails
+                    fallback = ImageClip(Image.new("RGB", (w, h), (12, 18, 32))).set_duration(seg_dur)
+                    bg_segments.append(fallback)
+                remaining -= seg_dur
+
+            bg_track = concatenate_videoclips(bg_segments, method="compose").set_duration(duration)
+
+            # Subtle dark cinema tint (35% opacity so moving HD video stays super bright & visible)
+            tint = ImageClip(Image.new("RGBA", (w, h), (5, 8, 18, 90))).set_duration(duration)
+
+            # Top HUD overlay
+            hud_img = _render_top_hud(title, meta.get("slide_number", idx + 1), meta.get("total_slides", len(slide_paths)), w, h)
+            hud_clip = ImageClip(hud_img).set_duration(duration)
+
+            layers = [bg_track, tint, hud_clip]
+
+            # 2. Add word-synced popping captions (3 words at a time!)
+            timing_file = Path(audio_path).with_suffix(".json")
+            word_events = []
+            if timing_file.exists():
+                with open(timing_file, "r", encoding="utf-8") as f:
+                    word_events = json.load(f)
+
+            if word_events:
+                chunk_size = 3
+                for i in range(0, len(word_events), chunk_size):
+                    group = word_events[i:i + chunk_size]
+                    phrase = " ".join(item["word"] for item in group)
+                    c_start = group[0]["start"]
+                    c_end = group[-1]["end"] + 0.12
+                    if i + chunk_size < len(word_events):
+                        c_end = min(c_end, word_events[i + chunk_size]["start"])
+                    c_dur = max(0.2, min(c_end - c_start, duration - c_start))
+                    if c_start < duration:
+                        cap_img = _render_caption_banner(phrase, w, h, highlight=(i // chunk_size) % 2 == 0)
+                        cap_clip = ImageClip(cap_img).set_start(c_start).set_duration(c_dur)
+                        layers.append(cap_clip)
+            elif content_text:
+                cap_img = _render_caption_banner(content_text[:80], w, h, highlight=True)
+                layers.append(ImageClip(cap_img).set_duration(duration))
+
+            scene = CompositeVideoClip(layers, size=(w, h)).set_duration(duration).set_audio(audio_clip)
+            scene_clips.append(scene)
+
+        final_video = concatenate_videoclips(scene_clips, method="compose")
 
         if BACKGROUND_MUSIC_PATH.exists():
-            print("🎵 Adding subtle background music...")
-            bg_music = AudioFileClip(str(BACKGROUND_MUSIC_PATH)).volumex(0.06)
+            print("🎵 Mixing background beat...")
+            bg_music = AudioFileClip(str(BACKGROUND_MUSIC_PATH)).volumex(0.08)
+            open_resources.append(bg_music)
             if bg_music.duration < final_video.duration:
                 bg_music = bg_music.fx(vfx.loop, duration=final_video.duration)
             else:
                 bg_music = bg_music.subclip(0, final_video.duration)
 
-            composite_audio = CompositeAudioClip([
-                final_video.audio.volumex(1.15),
-                bg_music
-            ])
-            final_video = final_video.set_audio(composite_audio)
+            final_video = final_video.set_audio(
+                CompositeAudioClip([final_video.audio.volumex(1.2), bg_music])
+            )
 
         final_video.write_videofile(
             str(output_path),
@@ -388,11 +436,14 @@ def create_video(slide_paths, audio_paths, output_path, video_type):
             codec="libx264",
             audio_codec="aac",
             audio_bitrate="192k",
-            preset="medium",
-            threads=4
+            preset="fast",
+            threads=4,
         )
-        print(f"✅ {video_type.capitalize()} video created successfully!")
+        print(f"✅ High-retention {video_type} video rendered successfully!")
 
-    except Exception as e:
-        print(f"❌ ERROR during video creation: {e}")
-        raise
+    finally:
+        for res in open_resources:
+            try:
+                res.close()
+            except Exception:
+                pass
