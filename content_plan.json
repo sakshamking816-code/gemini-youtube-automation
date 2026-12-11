@@ -1,92 +1,144 @@
-[
-  {
-    "chapter": "Chapter 1: Everyday AI Productivity",
-    "lesson_number": 1,
-    "title": "10 ChatGPT Prompts That Save 10 Hours Every Week",
-    "status": "pending"
-  },
-  {
-    "chapter": "Chapter 1: Everyday AI Productivity",
-    "lesson_number": 2,
-    "title": "How to Automate Excel and Google Sheets Using AI",
-    "status": "pending"
-  },
-  {
-    "chapter": "Chapter 1: Everyday AI Productivity",
-    "lesson_number": 3,
-    "title": "Write Emails 5x Faster: Best AI Writing Workflows for Work",
-    "status": "pending"
-  },
-  {
-    "chapter": "Chapter 1: Everyday AI Productivity",
-    "lesson_number": 4,
-    "title": "How to Summarize 100-Page PDFs and Books in 60 Seconds",
-    "status": "pending"
-  },
-  {
-    "chapter": "Chapter 1: Everyday AI Productivity",
-    "lesson_number": 5,
-    "title": "AI Meeting Assistants: Never Take Manual Notes Again",
-    "status": "pending"
-  },
-  {
-    "chapter": "Chapter 2: AI for Career & Income",
-    "lesson_number": 6,
-    "title": "How to Build a Winning Resume and Cover Letter with AI",
-    "status": "pending"
-  },
-  {
-    "chapter": "Chapter 2: AI for Career & Income",
-    "lesson_number": 7,
-    "title": "5 Realistic AI Side Hustles You Can Start with Zero Budget",
-    "status": "pending"
-  },
-  {
-    "chapter": "Chapter 2: AI for Career & Income",
-    "lesson_number": 8,
-    "title": "Best Free AI Tools for Small Business Owners",
-    "status": "pending"
-  },
-  {
-    "chapter": "Chapter 2: AI for Career & Income",
-    "lesson_number": 9,
-    "title": "How to Create Professional Presentations in 2 Minutes with AI",
-    "status": "pending"
-  },
-  {
-    "chapter": "Chapter 2: AI for Career & Income",
-    "lesson_number": 10,
-    "title": "AI for Freelancers: How to Deliver Client Work Twice as Fast",
-    "status": "pending"
-  },
-  {
-    "chapter": "Chapter 3: Mastering AI Tools",
-    "lesson_number": 11,
-    "title": "ChatGPT vs Claude vs Gemini: Which AI Should You Actually Use?",
-    "status": "pending"
-  },
-  {
-    "chapter": "Chapter 3: Mastering AI Tools",
-    "lesson_number": 12,
-    "title": "Prompt Engineering Secrets: How to Get 10x Better AI Answers",
-    "status": "pending"
-  },
-  {
-    "chapter": "Chapter 3: Mastering AI Tools",
-    "lesson_number": 13,
-    "title": "How to Build Your Own Custom AI Assistant Without Coding",
-    "status": "pending"
-  },
-  {
-    "chapter": "Chapter 3: Mastering AI Tools",
-    "lesson_number": 14,
-    "title": "Best AI Tools for Research and Fact-Checking in 2026",
-    "status": "pending"
-  },
-  {
-    "chapter": "Chapter 3: Mastering AI Tools",
-    "lesson_number": 15,
-    "title": "AI Privacy and Safety: What You Should Never Share with Chatbots",
-    "status": "pending"
-  }
-]
+{
+  "lessons": [
+    {
+      "chapter": 1,
+      "part": 1,
+      "title": "What is AI actually? Demystifying the Magic",
+      "status": "complete",
+      "youtube_id": "2fLu66o8ahM"
+    },
+    {
+      "chapter": 1,
+      "part": 2,
+      "title": "The Brain of AI: How Neural Networks Mimic Our Own",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 2,
+      "part": 3,
+      "title": "Generative AI: Teaching Computers to Imagine",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 2,
+      "part": 4,
+      "title": "LLMs Explained: The Librarian Who Read Everything",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 3,
+      "part": 5,
+      "title": "Prompt Engineering: Speaking the Language of Models",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 3,
+      "part": 6,
+      "title": "Context is King: Introduction to RAG (Retrieval Augmented Generation)",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 4,
+      "part": 7,
+      "title": "Vector Databases: Finding Needles in Haystacks",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 4,
+      "part": 8,
+      "title": "Embeddings: Turning Meanings into Mathematical Coordinates",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 5,
+      "part": 9,
+      "title": "Agentic AI: From Chatbots to Autonomous Workers",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 5,
+      "part": 10,
+      "title": "Tool Use: Giving AI Hands and Feet (API Integrations)",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 6,
+      "part": 11,
+      "title": "Transformers Under the Hood: The Attention Mechanism",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 6,
+      "part": 12,
+      "title": "Tokens and Context Windows: The Memory of AI",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 7,
+      "part": 13,
+      "title": "Building Complex Workflows with LangGraph",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 7,
+      "part": 14,
+      "title": "Multi-Agent Systems: Orchestrating an AI Team",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 8,
+      "part": 15,
+      "title": "Fine-Tuning vs. RAG: When to Teach vs. When to Show",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 8,
+      "part": 16,
+      "title": "Reinforcement Learning: The Art of Learning by Trial and Error",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 9,
+      "part": 17,
+      "title": "Designing Scalable AI Architecture for Production",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 9,
+      "part": 18,
+      "title": "Evaluating AI Performance: Metrics Beyond Accuracy",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 10,
+      "part": 19,
+      "title": "AI Ethics and Guardrails: Keeping the Genie in the Bottle",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 10,
+      "part": 20,
+      "title": "The Future: Where to Go From Here as an AI Developer",
+      "status": "pending",
+      "youtube_id": null
+    }
+  ]
+}
