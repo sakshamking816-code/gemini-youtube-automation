@@ -9,6 +9,7 @@ import asyncio
 import tempfile
 import requests
 import edge_tts
+import numpy as np
 from google import genai
 from moviepy.editor import (
     AudioFileClip,
@@ -76,7 +77,6 @@ def download_pixabay_video(query, video_type, temp_dir):
             random.shuffle(hits)
             for hit in hits:
                 videos = hit.get("videos", {})
-                # Pick medium/large MP4 (fast download, crisp HD quality)
                 vid_info = videos.get("medium") or videos.get("large") or videos.get("small")
                 if not vid_info or not vid_info.get("url"):
                     continue
@@ -139,7 +139,7 @@ def text_to_speech_with_captions(text, output_path):
                 json.dump(word_events, f)
 
             return wav_path
-        except Exception as e:
+        except Exception:
             if os.path.exists(temp_mp3):
                 os.remove(temp_mp3)
             if attempt == 4:
@@ -151,19 +151,9 @@ def text_to_speech(text, output_path):
     """Compatibility wrapper used by main.py."""
     return text_to_speech_with_captions(text, output_path)
 
-def _extract_json(raw_text):
-    """Safely extracts JSON object even if Gemini adds markdown or extra text."""
-    text = raw_text.strip()
-    if "```" in text:
-        text = text.replace("```json", "").replace("```", "").strip()
-    start = text.find("{")
-    end = text.rfind("}")
-    if start != -1 and end != -1:
-        text = text[start:end + 1]
-    return json.loads(text)
 
 def generate_curriculum(previous_titles=None):
-    """Generates viral, curiosity-gap tech video topics with auto-retry."""
+    """Generates viral, curiosity-gap tech video topics."""
     print("🤖 Generating viral curriculum topics...")
     client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
     history = ""
@@ -177,19 +167,13 @@ def generate_curriculum(previous_titles=None):
     Make titles punchy, intriguing, and modern (e.g., 'How AI Agents Actually Think', 'Why Vector Databases Changed Everything', 'Build Local AI Without Cloud APIs').
     Respond ONLY with valid JSON: {{"lessons": [{{"chapter": 1, "part": 1, "title": "...", "status": "pending", "youtube_id": null}}]}}
     """
-    for attempt in range(1, 5):
-        try:
-            response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
-            return _extract_json(response.text)
-        except Exception as e:
-            print(f"⚠️ Curriculum attempt {attempt}/4 failed: {e}")
-            if attempt == 4:
-                raise
-            time.sleep(5 * attempt)
+    response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
+    clean = response.text.strip().replace("```json", "").replace("```", "")
+    return json.loads(clean)
 
 
 def generate_lesson_content(lesson_title):
-    """Generates fast-paced, punchy YouTube script with strong hooks and auto-retry."""
+    """Generates fast-paced, punchy YouTube script with strong hooks."""
     print(f"🤖 Writing high-retention script for: '{lesson_title}'...")
     client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
     prompt = f"""
@@ -205,17 +189,9 @@ def generate_lesson_content(lesson_title):
     2. "short_form_highlight": Punchy 25-word viral hook for a YouTube Short.
     3. "hashtags": 6 trending space-separated hashtags.
     """
-    for attempt in range(1, 5):
-        try:
-            response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
-            data = _extract_json(response.text)
-            print("✅ Lesson script generated successfully!")
-            return data
-        except Exception as e:
-            print(f"⚠️ Script attempt {attempt}/4 failed: {e}")
-            if attempt == 4:
-                raise
-            time.sleep(5 * attempt)
+    response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
+    clean = response.text.strip().replace("```json", "").replace("```", "")
+    return json.loads(clean)
 
 
 def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title=None, slide_number=0, total_slides=0):
@@ -225,10 +201,8 @@ def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title
     width, height = (1920, 1080) if video_type == 'long' else (1080, 1920)
 
     if is_thumbnail:
-        # High-contrast clickable thumbnail
         img = Image.new("RGB", (width, height), (10, 14, 26))
         draw = ImageDraw.Draw(img)
-        # Glowing cyan/purple accent border
         draw.rectangle([24, 24, width - 24, height - 24], outline=(56, 189, 248), width=12)
         try:
             font = ImageFont.truetype(str(FONT_FILE), 95 if video_type == 'long' else 105)
@@ -260,7 +234,6 @@ def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title
         img.save(thumb_path)
         return str(thumb_path)
 
-    # Save slide metadata JSON so create_video builds a real moving video scene for this slide
     meta_path = output_dir / f"slide_{slide_number:02d}.json"
     meta = {
         "title": slide_content.get("title", ""),
@@ -274,7 +247,7 @@ def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title
 
 
 def _render_caption_banner(text, width, height, highlight=True):
-    """Renders crisp, viral-style bold popping caption PNG with black outline & drop shadow."""
+    """Renders crisp, viral-style bold popping caption array with black outline."""
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     try:
@@ -300,22 +273,21 @@ def _render_caption_banner(text, width, height, highlight=True):
     for line in lines:
         bbox = draw.textbbox((0, 0), line, font=font)
         x = (width - (bbox[2] - bbox[0])) // 2
-        # Dark pill behind caption for 100% readability over any bright video
         pad_x, pad_y = 28, 12
         draw.rounded_rectangle(
             [x - pad_x, y - pad_y, x + (bbox[2] - bbox[0]) + pad_x, y + (bbox[3] - bbox[1]) + pad_y],
             radius=18,
             fill=(10, 14, 24, 210)
         )
-        text_color = (250, 204, 21) if highlight else (255, 255, 255)  # Vibrant Yellow pop
+        text_color = (250, 204, 21) if highlight else (255, 255, 255)
         draw.text((x, y), line, font=font, fill=text_color, stroke_width=4, stroke_fill=(0, 0, 0))
         y += line_h
 
-    return img
+    return np.array(img)
 
 
 def _render_top_hud(title, slide_num, total_slides, width, height):
-    """Renders a sleek top topic badge + progress bar overlay."""
+    """Renders a sleek top topic badge + progress bar overlay as NumPy RGBA array."""
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     try:
@@ -324,13 +296,11 @@ def _render_top_hud(title, slide_num, total_slides, width, height):
     except IOError:
         title_font = tag_font = ImageFont.load_default()
 
-    # Top progress bar
     if total_slides > 0:
         progress_w = int(width * (slide_num / total_slides))
         draw.rectangle([0, 0, width, 10], fill=(30, 41, 59, 200))
         draw.rectangle([0, 0, progress_w, 10], fill=(56, 189, 248, 255))
 
-    # Top-left topic pill
     label = f"  {title.upper()}  "
     bbox = draw.textbbox((0, 0), label, font=title_font)
     pill_w = (bbox[2] - bbox[0]) + 40
@@ -338,11 +308,10 @@ def _render_top_hud(title, slide_num, total_slides, width, height):
     draw.rounded_rectangle([50, 45, 50 + pill_w, 45 + pill_h], radius=16, fill=(10, 15, 28, 205), outline=(56, 189, 248, 255), width=3)
     draw.text((70, 57), label, font=title_font, fill=(255, 255, 255))
 
-    # Watermark tag bottom-right
     wm = f"AI for Developers • {YOUR_NAME}"
     wbbox = draw.textbbox((0, 0), wm, font=tag_font)
     draw.text((width - (wbbox[2] - wbbox[0]) - 50, height - 65), wm, font=tag_font, fill=(226, 232, 240, 210))
-    return img
+    return np.array(img)
 
 
 def create_video(slide_paths, audio_paths, output_path, video_type):
@@ -359,7 +328,6 @@ def create_video(slide_paths, audio_paths, output_path, video_type):
             open_resources.append(audio_clip)
             duration = audio_clip.duration + 0.25
 
-            # Load slide metadata
             if str(slide_meta_path).endswith(".json") and os.path.exists(slide_meta_path):
                 with open(slide_meta_path, "r", encoding="utf-8") as f:
                     meta = json.load(f)
@@ -369,7 +337,6 @@ def create_video(slide_paths, audio_paths, output_path, video_type):
             title = meta.get("title", "AI Technology")
             content_text = meta.get("content", "")
 
-            # 1. Build fast-cut moving video background (changes clip every ~4.5 seconds!)
             bg_segments = []
             remaining = duration
             while remaining > 0.1:
@@ -385,7 +352,6 @@ def create_video(slide_paths, audio_paths, output_path, video_type):
                         start_t = random.uniform(0, max_start)
                         vclip = vclip.subclip(start_t, start_t + seg_dur)
 
-                    # Center-crop & resize to exact target resolution
                     v_ratio = vclip.w / vclip.h
                     t_ratio = w / h
                     if v_ratio > t_ratio:
@@ -395,23 +361,20 @@ def create_video(slide_paths, audio_paths, output_path, video_type):
                     vclip = vclip.crop(x_center=vclip.w / 2, y_center=vclip.h / 2, width=w, height=h)
                     bg_segments.append(vclip)
                 else:
-                    # Fallback dark tech frame if network fails
-                    fallback = ImageClip(Image.new("RGB", (w, h), (12, 18, 32))).set_duration(seg_dur)
-                    bg_segments.append(fallback)
+                    fallback_arr = np.full((h, w, 3), (12, 18, 32), dtype=np.uint8)
+                    bg_segments.append(ImageClip(fallback_arr).set_duration(seg_dur))
                 remaining -= seg_dur
 
             bg_track = concatenate_videoclips(bg_segments, method="compose").set_duration(duration)
 
-            # Subtle dark cinema tint (35% opacity so moving HD video stays super bright & visible)
-            tint = ImageClip(Image.new("RGBA", (w, h), (5, 8, 18, 90))).set_duration(duration)
+            tint_arr = np.full((h, w, 4), (5, 8, 18, 90), dtype=np.uint8)
+            tint = ImageClip(tint_arr).set_duration(duration)
 
-            # Top HUD overlay
-            hud_img = _render_top_hud(title, meta.get("slide_number", idx + 1), meta.get("total_slides", len(slide_paths)), w, h)
-            hud_clip = ImageClip(hud_img).set_duration(duration)
+            hud_arr = _render_top_hud(title, meta.get("slide_number", idx + 1), meta.get("total_slides", len(slide_paths)), w, h)
+            hud_clip = ImageClip(hud_arr).set_duration(duration)
 
             layers = [bg_track, tint, hud_clip]
 
-            # 2. Add word-synced popping captions (3 words at a time!)
             timing_file = Path(audio_path).with_suffix(".json")
             word_events = []
             if timing_file.exists():
@@ -429,12 +392,12 @@ def create_video(slide_paths, audio_paths, output_path, video_type):
                         c_end = min(c_end, word_events[i + chunk_size]["start"])
                     c_dur = max(0.2, min(c_end - c_start, duration - c_start))
                     if c_start < duration:
-                        cap_img = _render_caption_banner(phrase, w, h, highlight=(i // chunk_size) % 2 == 0)
-                        cap_clip = ImageClip(cap_img).set_start(c_start).set_duration(c_dur)
+                        cap_arr = _render_caption_banner(phrase, w, h, highlight=(i // chunk_size) % 2 == 0)
+                        cap_clip = ImageClip(cap_arr).set_start(c_start).set_duration(c_dur)
                         layers.append(cap_clip)
             elif content_text:
-                cap_img = _render_caption_banner(content_text[:80], w, h, highlight=True)
-                layers.append(ImageClip(cap_img).set_duration(duration))
+                cap_arr = _render_caption_banner(content_text[:80], w, h, highlight=True)
+                layers.append(ImageClip(cap_arr).set_duration(duration))
 
             scene = CompositeVideoClip(layers, size=(w, h)).set_duration(duration).set_audio(audio_clip)
             scene_clips.append(scene)
