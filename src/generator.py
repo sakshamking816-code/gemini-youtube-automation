@@ -1,21 +1,22 @@
 # FILE: src/generator.py
-# FINAL, CLEAN VERSION: Compatible with per-slide audio sync, dynamic slides, Pixabay backgrounds, and GitHub Actions.
+# HIGH-RETENTION VERSION: Natural US Neural Voice, Bright Pixabay Visuals, Glass Card UI & Smooth Zoom Motion.
 
 import os
 import json
 import time
 import random
+import asyncio
 import requests
+import edge_tts
 from io import BytesIO
 from google import genai
-from gtts import gTTS
-from gtts.tts import gTTSError
 from moviepy.editor import AudioFileClip, ImageClip, CompositeAudioClip, concatenate_videoclips, vfx
 from moviepy.config import change_settings
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from pathlib import Path
 from pydub import AudioSegment
 import imageio_ffmpeg
+
 AudioSegment.converter = imageio_ffmpeg.get_ffmpeg_exe()
 
 # --- Configuration ---
@@ -25,30 +26,36 @@ BACKGROUND_MUSIC_PATH = ASSETS_PATH / "music/bg_music.mp3"
 FALLBACK_THUMBNAIL_FONT = ImageFont.load_default()
 YOUR_NAME = "Saksham"
 
-# Google's TTS endpoint throttles bursts from shared CI IPs. When it does, it answers
-# 200 OK with no audio stream, which gTTS surfaces as "Probable cause: Unknown".
-TTS_MAX_ATTEMPTS = 5
-TTS_BACKOFF_SECONDS = 5
-TTS_MIN_GAP_SECONDS = 2
-_last_tts_request = 0.0
+# Natural American English YouTuber Voice (Microsoft Edge Neural TTS - 100% Free)
+VOICE_NAME = "en-US-AndrewNeural"
 
-# GitHub Actions compatibility for ImageMagick
+TTS_MAX_ATTEMPTS = 4
+TTS_BACKOFF_SECONDS = 3
+
 if os.name == 'posix':
     change_settings({"IMAGEMAGICK_BINARY": "/usr/bin/convert"})
 
 
 def get_background_image(query, video_type):
-    """Searches for a relevant high-res image on Pixabay and returns the PIL Image object."""
+    """Fetches a vibrant, high-resolution image from Pixabay."""
     pixabay_api_key = os.getenv("PIXABAY_API_KEY")
     if not pixabay_api_key:
-        print("⚠️ PIXABAY_API_KEY not found. Using solid color background.")
+        print("⚠️ PIXABAY_API_KEY not found. Using gradient fallback.")
         return None
 
     orientation = 'horizontal' if video_type == 'long' else 'vertical'
-    # Keep search query concise (first 4 words) for better Pixabay matches
-    short_query = " ".join(query.split()[:4])
+    clean_words = [w for w in query.split() if len(w) > 2][:3]
+    short_query = " ".join(clean_words) if clean_words else "artificial intelligence"
 
-    for search_term in [short_query, "artificial intelligence technology", "abstract digital network"]:
+    fallback_queries = [
+        short_query,
+        "futuristic technology",
+        "artificial intelligence",
+        "abstract neon digital",
+        "coding computer screen"
+    ]
+
+    for search_term in fallback_queries:
         try:
             params = {
                 "key": pixabay_api_key,
@@ -56,7 +63,7 @@ def get_background_image(query, video_type):
                 "image_type": "photo",
                 "orientation": orientation,
                 "safesearch": "true",
-                "per_page": 5
+                "per_page": 10
             }
             response = requests.get("https://pixabay.com/api/", params=params, timeout=15)
             response.raise_for_status()
@@ -67,47 +74,38 @@ def get_background_image(query, video_type):
                 image_url = chosen.get("largeImageURL") or chosen.get("webformatURL")
                 image_response = requests.get(image_url, timeout=15)
                 image_response.raise_for_status()
+                print(f"🖼️ Pixabay background loaded for: '{search_term}'")
                 return Image.open(BytesIO(image_response.content)).convert("RGBA")
-        except requests.exceptions.RequestException as e:
-            print(f"❌ Network error fetching Pixabay image for query '{search_term}': {e}")
-            break
         except Exception as e:
-            print(f"❌ General error fetching Pixabay image for query '{search_term}': {e}")
-            break
+            print(f"⚠️ Pixabay lookup failed for '{search_term}': {e}")
+            continue
 
     return None
 
 
-def _throttle_tts():
-    """Spaces out TTS requests so a burst doesn't trip Google's rate limiter."""
-    global _last_tts_request
-    elapsed = time.monotonic() - _last_tts_request
-    if elapsed < TTS_MIN_GAP_SECONDS:
-        time.sleep(TTS_MIN_GAP_SECONDS - elapsed)
-    _last_tts_request = time.monotonic()
+async def _generate_edge_tts(text, temp_mp3_path):
+    communicate = edge_tts.Communicate(text, VOICE_NAME, rate="+4%")
+    await communicate.save(temp_mp3_path)
 
 
 def text_to_speech(text, output_path):
-    """Converts text to speech using gTTS and ensures clean audio using WAV format."""
-    print(f"🎤 Converting script to speech...")
+    """Converts text to natural human-like US speech using Edge Neural TTS."""
+    print(f"🎤 Generating natural US voiceover...")
     temp_mp3_path = str(output_path).replace('.mp3', '_temp.mp3')
     wav_path = str(output_path.with_suffix('.wav'))
 
     for attempt in range(1, TTS_MAX_ATTEMPTS + 1):
         try:
-            _throttle_tts()
-            tts = gTTS(text=text, lang='en', slow=False)
-            tts.save(temp_mp3_path)
+            asyncio.run(_generate_edge_tts(text, temp_mp3_path))
 
-            # A throttled response can still produce a file — just an empty/truncated one.
-            if os.path.getsize(temp_mp3_path) < 1024:
-                raise gTTSError("gTTS wrote an empty or truncated audio file.")
+            if not os.path.exists(temp_mp3_path) or os.path.getsize(temp_mp3_path) < 1024:
+                raise RuntimeError("Empty audio file generated by Edge TTS.")
 
             audio = AudioSegment.from_mp3(temp_mp3_path)
             audio.export(wav_path, format="wav", codec="pcm_s16le")
             os.remove(temp_mp3_path)
 
-            print(f"✅ Speech generated and converted to WAV successfully!")
+            print(f"✅ Natural voiceover created successfully!")
             return Path(wav_path)
 
         except Exception as e:
@@ -118,33 +116,30 @@ def text_to_speech(text, output_path):
                 print(f"❌ ERROR: Failed to generate speech after {TTS_MAX_ATTEMPTS} attempts: {e}")
                 raise
 
-            delay = TTS_BACKOFF_SECONDS * (2 ** (attempt - 1)) + random.uniform(0, 2)
-            print(f"⚠️ TTS attempt {attempt}/{TTS_MAX_ATTEMPTS} failed ({e}). Retrying in {delay:.1f}s...")
+            delay = TTS_BACKOFF_SECONDS * attempt
+            print(f"⚠️ TTS attempt {attempt}/{TTS_MAX_ATTEMPTS} failed ({e}). Retrying in {delay}s...")
             time.sleep(delay)
 
 
 def generate_curriculum(previous_titles=None):
-    """Generates the entire course curriculum using Gemini."""
-    print("🤖 No content plan found. Generating a new curriculum from scratch...")
+    """Generates an engaging, high-retention curriculum using Gemini."""
+    print("🤖 Generating a new engaging curriculum...")
     try:
         client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
 
         history = ""
         if previous_titles:
             formatted = "\n".join([f"{i+1}. {t}" for i, t in enumerate(previous_titles)])
-            history = f"The following lessons have already been created:\n{formatted}\n\nPlease continue from where this series left off.\n"
+            history = f"The following lessons have already been created:\n{formatted}\n\nContinue with fresh, exciting next-level topics.\n"
 
         prompt = f"""
-        You are an expert AI educator. Generate a curriculum for a YouTube series called 'AI for Developers by {YOUR_NAME}'.
+        You are a top US tech YouTuber creating a high-retention series called 'AI for Developers by {YOUR_NAME}'.
         {history}
-        The style must be: 'Assume the viewer is a beginner or non-technical person starting their journey into AI as a developer.
-        Use simple real-world analogies, relatable examples, and then connect to technical concepts.'
+        Generate 20 curiosity-driven, practical lesson titles that hook viewers immediately (avoid boring textbook titles).
+        Cover modern Generative AI, AI Agents, RAG, Local LLMs, Prompt Engineering, LangGraph, and real-world AI apps.
 
-        The curriculum must guide a developer from absolute beginner to advanced AI, covering foundations like Generative AI, LLMs, Vector Databases, and Agentic AI...
-        ...then continue into deep AI topics like Reinforcement Learning, Transformers internals, multi-agent systems, tool use, LangGraph, AI architecture, and more.
-
-        Respond with ONLY a valid JSON object. The object must contain a key "lessons" which is a list of 20 lesson objects.
-        Each lesson object must have these keys: "chapter", "part", "title", "status" (defaulted to "pending"), and "youtube_id" (defaulted to null).
+        Respond with ONLY a valid JSON object containing a key "lessons" (list of 20 objects).
+        Each object must have: "chapter", "part", "title", "status" ("pending"), and "youtube_id" (null).
         """
         response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
         json_string = response.text.strip().replace("```json", "").replace("```", "")
@@ -157,21 +152,22 @@ def generate_curriculum(previous_titles=None):
 
 
 def generate_lesson_content(lesson_title):
-    """Generates the content for one long-form lesson and its promotional short."""
-    print(f"🤖 Generating content for lesson: '{lesson_title}'...")
+    """Generates punchy, conversational, high-retention slides and script."""
+    print(f"🤖 Generating engaging script for: '{lesson_title}'...")
     try:
         client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
         prompt = f"""
-        You are creating a lesson for the 'AI for Developers by {YOUR_NAME}' series. The topic is '{lesson_title}'.
-        The style is: Assume the viewer is a beginner developer or non-tech person who wants to learn AI from scratch.
-        Use analogies and clear, simple language. Each concept must be explained from a developer's perspective, assuming no prior AI or ML knowledge.
+        You are a top US tech YouTuber (like Fireship or Matt Wolfe) creating a fast-paced, super engaging video on '{lesson_title}' for the series 'AI for Developers by {YOUR_NAME}'.
 
-        Generate a JSON response with three keys:
-1. "long_form_slides": A list of 7 to 8 slide objects for a longer, more detailed main video. Each object needs a "title" and "content" key.
-2. "short_form_highlight": A single, punchy, 1-2 sentence summary for a YouTube Short.
-3. "hashtags": A string of 5-7 relevant, space-separated hashtags for this lesson (e.g., "#GenerativeAI #LLM #Developer","#NeuralNetworks #BeginnerAI #AIforDevelopers").
+        Rules for high retention:
+        - Write conversational, energetic spoken English (no robotic textbook phrasing).
+        - Keep each slide's text concise and punchy (25 to 40 words max per slide) so it looks clean on screen and moves fast.
+        - Start Slide 1 with a strong hook explaining why this matters right now.
 
-        Return only valid JSON.
+        Generate ONLY valid JSON with three keys:
+        1. "long_form_slides": List of 7 to 8 slide objects, each with "title" (3-6 catchy words) and "content" (punchy 25-40 word explanation).
+        2. "short_form_highlight": A high-energy 2-sentence hook for a YouTube Short.
+        3. "hashtags": 5 to 7 space-separated hashtags (e.g., "#AI #Developers #Tech #GenerativeAI #Coding").
         """
         response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
         json_string = response.text.strip().replace("```json", "").replace("```", "")
@@ -184,7 +180,7 @@ def generate_lesson_content(lesson_title):
 
 
 def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title=None, slide_number=0, total_slides=0):
-    """Generates a single professional, PPT-style slide or a thumbnail with corrected alignment."""
+    """Generates a modern glass-card slide with vibrant Pixabay background visibility."""
     output_dir.mkdir(exist_ok=True, parents=True)
     is_thumbnail = thumbnail_title is not None
 
@@ -193,98 +189,149 @@ def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title
     bg_image = get_background_image(title, video_type)
 
     if not bg_image:
-        bg_image = Image.new('RGBA', (width, height), color=(12, 17, 29))
-    bg_image = bg_image.resize((width, height)).filter(ImageFilter.GaussianBlur(5))
-    darken_layer = Image.new('RGBA', bg_image.size, (0, 0, 0, 150))
-    final_bg = Image.alpha_composite(bg_image, darken_layer).convert("RGB")
+        bg_image = Image.new('RGBA', (width, height), color=(15, 23, 42, 255))
+    else:
+        # Center-crop to exact aspect ratio so image never looks stretched
+        bg_ratio = bg_image.width / bg_image.height
+        target_ratio = width / height
+        if bg_ratio > target_ratio:
+            new_w = int(bg_image.height * target_ratio)
+            left = (bg_image.width - new_w) // 2
+            bg_image = bg_image.crop((left, 0, left + new_w, bg_image.height))
+        else:
+            new_h = int(bg_image.width / target_ratio)
+            top = (bg_image.height - new_h) // 2
+            bg_image = bg_image.crop((0, top, bg_image.width, top + new_h))
+        bg_image = bg_image.resize((width, height), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.5))
 
-    if is_thumbnail and video_type == 'long':
-        w, h = final_bg.size
-        if h > w:
-            print("⚠️ Detected vertical thumbnail for long video. Rotating and resizing to 1920x1080...")
-            final_bg = final_bg.transpose(Image.ROTATE_270).resize((1920, 1080))
+    # Light tint so Pixabay background remains vivid and clearly visible
+    tint_alpha = 85 if not is_thumbnail else 105
+    darken_layer = Image.new('RGBA', (width, height), (8, 12, 24, tint_alpha))
+    composed = Image.alpha_composite(bg_image, darken_layer)
 
+    # Draw a sleek dark-glass card in the center for crisp readability
+    overlay = Image.new('RGBA', (width, height), (0, 0, 0, 0))
+    overlay_draw = ImageDraw.Draw(overlay)
+
+    if not is_thumbnail:
+        card_margin_x = int(width * 0.08)
+        card_top = int(height * 0.14)
+        card_bottom = int(height * 0.88)
+        # Glass panel
+        overlay_draw.rounded_rectangle(
+            [card_margin_x, card_top, width - card_margin_x, card_bottom],
+            radius=32,
+            fill=(12, 18, 32, 195),
+            outline=(56, 189, 248, 220),
+            width=4
+        )
+        # Cyan top accent bar inside card
+        overlay_draw.rounded_rectangle(
+            [card_margin_x + 40, card_top + 28, card_margin_x + 220, card_top + 38],
+            radius=5,
+            fill=(56, 189, 248, 255)
+        )
+    else:
+        # Bold center banner for thumbnail
+        overlay_draw.rounded_rectangle(
+            [int(width * 0.08), int(height * 0.28), int(width * 0.92), int(height * 0.72)],
+            radius=36,
+            fill=(10, 15, 28, 200),
+            outline=(56, 189, 248, 255),
+            width=6
+        )
+
+    final_bg = Image.alpha_composite(composed, overlay).convert("RGB")
     draw = ImageDraw.Draw(final_bg)
 
     try:
-        title_font = ImageFont.truetype(str(FONT_FILE), 80 if video_type == 'long' else 90)
-        content_font = ImageFont.truetype(str(FONT_FILE), 45 if video_type == 'long' else 55)
-        footer_font = ImageFont.truetype(str(FONT_FILE), 25 if video_type == 'long' else 35)
+        title_font = ImageFont.truetype(str(FONT_FILE), 72 if video_type == 'long' else 82)
+        content_font = ImageFont.truetype(str(FONT_FILE), 44 if video_type == 'long' else 52)
+        footer_font = ImageFont.truetype(str(FONT_FILE), 26 if video_type == 'long' else 34)
     except IOError:
         title_font = content_font = footer_font = FALLBACK_THUMBNAIL_FONT
 
     if not is_thumbnail:
-        # Header background
-        header_height = int(height * 0.18)
-        draw.rectangle([0, 0, width, header_height], fill=(25, 40, 65, 200))
+        card_margin_x = int(width * 0.08)
+        card_top = int(height * 0.14)
+        card_bottom = int(height * 0.88)
+        text_max_width = width - (card_margin_x * 2) - 120
 
-        # Wrap title text if needed
+        # Wrap Title
         words = title.split()
         title_lines = []
         current_line = ""
         for word in words:
             test_line = f"{current_line} {word}".strip()
-            bbox = draw.textbbox((0, 0), test_line, font=title_font)
-            if bbox[2] - bbox[0] < width * 0.9:
+            if draw.textbbox((0, 0), test_line, font=title_font)[2] < text_max_width:
                 current_line = test_line
             else:
                 title_lines.append(current_line)
                 current_line = word
         title_lines.append(current_line)
 
-        # Center vertically in header
-        line_height = title_font.getbbox("A")[3] + 10
-        total_title_height = len(title_lines) * line_height
-        y_text = (header_height - total_title_height) / 2
-
+        y_cursor = card_top + 65
         for line in title_lines:
-            bbox = draw.textbbox((0, 0), line, font=title_font)
-            x = (width - (bbox[2] - bbox[0])) / 2
-            draw.text((x, y_text), line, font=title_font, fill=(255, 255, 255))
-            y_text += line_height
-    else:
-        # Center title on thumbnail
-        bbox = draw.textbbox((0, 0), title, font=title_font)
-        x = (width - (bbox[2] - bbox[0])) / 2
-        y = (height - (bbox[3] - bbox[1])) / 2
-        draw.text((x, y), title, font=title_font, fill=(255, 255, 255), stroke_width=2, stroke_fill="black")
+            draw.text((card_margin_x + 60, y_cursor), line, font=title_font, fill=(56, 189, 248))
+            y_cursor += title_font.getbbox("A")[3] + 16
 
-    if not is_thumbnail:
-        # Main content block
+        y_cursor += 25
+
+        # Wrap Body Content
         content = slide_content.get("content", "")
-        is_special_slide = len(content.split()) < 10
-
         words = content.split()
         lines = []
         current_line = ""
         for word in words:
             test_line = f"{current_line} {word}".strip()
-            if draw.textbbox((0, 0), test_line, font=content_font)[2] < width * 0.85:
+            if draw.textbbox((0, 0), test_line, font=content_font)[2] < text_max_width:
                 current_line = test_line
             else:
                 lines.append(current_line)
                 current_line = word
         lines.append(current_line)
 
-        line_height = content_font.getbbox("A")[3] + 15
-        total_text_height = len(lines) * line_height
-        y_text = (height - total_text_height) / 2 if is_special_slide else header_height + 100
-
         for line in lines:
-            bbox = draw.textbbox((0, 0), line, font=content_font)
-            x = (width - (bbox[2] - bbox[0])) / 2
-            draw.text((x, y_text), line, font=content_font, fill=(230, 230, 230))
-            y_text += line_height
+            draw.text((card_margin_x + 60, y_cursor), line, font=content_font, fill=(245, 248, 255))
+            y_cursor += content_font.getbbox("A")[3] + 20
 
-        # Footer
-        footer_height = int(height * 0.06)
-        draw.rectangle([0, height - footer_height, width, height], fill=(25, 40, 65, 200))
-        draw.text((40, height - footer_height + 12), f"AI for Developers by {YOUR_NAME}", font=footer_font, fill=(180, 180, 180))
-
+        # Clean Bottom Metadata inside Card
+        draw.text(
+            (card_margin_x + 60, card_bottom - 55),
+            f"AI FOR DEVELOPERS  •  {YOUR_NAME.upper()}",
+            font=footer_font,
+            fill=(148, 163, 184)
+        )
         if total_slides > 0:
-            slide_num_text = f"Slide {slide_number} of {total_slides}"
+            slide_num_text = f"{slide_number:02d} / {total_slides:02d}"
             bbox = draw.textbbox((0, 0), slide_num_text, font=footer_font)
-            draw.text((width - bbox[2] - 40, height - footer_height + 12), slide_num_text, font=footer_font, fill=(180, 180, 180))
+            draw.text(
+                (width - card_margin_x - 60 - bbox[2], card_bottom - 55),
+                slide_num_text,
+                font=footer_font,
+                fill=(56, 189, 248)
+            )
+    else:
+        # Thumbnail Text Wrapping
+        words = title.split()
+        t_lines = []
+        curr = ""
+        for word in words:
+            test = f"{curr} {word}".strip()
+            if draw.textbbox((0, 0), test, font=title_font)[2] < width * 0.76:
+                curr = test
+            else:
+                t_lines.append(curr)
+                curr = word
+        t_lines.append(curr)
+
+        line_h = title_font.getbbox("A")[3] + 18
+        y_start = (height - len(t_lines) * line_h) / 2
+        for line in t_lines:
+            bbox = draw.textbbox((0, 0), line, font=title_font)
+            x = (width - (bbox[2] - bbox[0])) / 2
+            draw.text((x, y_start), line, font=title_font, fill=(255, 255, 255), stroke_width=3, stroke_fill="black")
+            y_start += line_h
 
     file_prefix = "thumbnail" if is_thumbnail else f"slide_{slide_number:02d}"
     path = output_dir / f"{file_prefix}.png"
@@ -293,37 +340,44 @@ def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title
 
 
 def create_video(slide_paths, audio_paths, output_path, video_type):
-    """Creates a final video from slides and per-slide audio clips with optional background music."""
-    print(f"🎬 Creating {video_type} video...")
+    """Creates an engaging video with smooth Ken Burns zoom motion and per-slide audio sync."""
+    print(f"🎬 Creating dynamic {video_type} video with smooth zoom motion...")
     try:
         if not slide_paths or not audio_paths or len(slide_paths) != len(audio_paths):
             raise ValueError("Mismatch between slides and audio clips, or no slides provided.")
 
+        w, h = (1920, 1080) if video_type == 'long' else (1080, 1920)
         image_clips = []
+
         for i, (img_path, audio_path) in enumerate(zip(slide_paths, audio_paths)):
             audio_clip = AudioFileClip(str(audio_path))
-            duration = audio_clip.duration + 0.5  # Padding
+            duration = audio_clip.duration + 0.4
+
+            # Smooth Ken Burns zoom-in effect (1.0x -> 1.07x) so slides feel alive
             img_clip = (
                 ImageClip(img_path)
                 .set_duration(duration)
+                .resize(lambda t, d=duration: 1.0 + 0.07 * (t / max(d, 0.1)))
+                .set_position(('center', 'center'))
+                .on_color(size=(w, h), color=(0, 0, 0), pos=('center', 'center'))
                 .set_audio(audio_clip)
-                .fadein(0.5)
-                .fadeout(0.5)
+                .fadein(0.35)
+                .fadeout(0.35)
             )
             image_clips.append(img_clip)
 
         final_video = concatenate_videoclips(image_clips, method="compose")
 
         if BACKGROUND_MUSIC_PATH.exists():
-            print("🎵 Adding background music...")
-            bg_music = AudioFileClip(str(BACKGROUND_MUSIC_PATH)).volumex(0.05)
+            print("🎵 Adding subtle background music...")
+            bg_music = AudioFileClip(str(BACKGROUND_MUSIC_PATH)).volumex(0.06)
             if bg_music.duration < final_video.duration:
                 bg_music = bg_music.fx(vfx.loop, duration=final_video.duration)
             else:
                 bg_music = bg_music.subclip(0, final_video.duration)
 
             composite_audio = CompositeAudioClip([
-                final_video.audio.volumex(1.2),
+                final_video.audio.volumex(1.15),
                 bg_music
             ])
             final_video = final_video.set_audio(composite_audio)
