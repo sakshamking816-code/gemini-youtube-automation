@@ -151,9 +151,19 @@ def text_to_speech(text, output_path):
     """Compatibility wrapper used by main.py."""
     return text_to_speech_with_captions(text, output_path)
 
+def _extract_json(raw_text):
+    """Safely extracts JSON object even if Gemini adds markdown or extra text."""
+    text = raw_text.strip()
+    if "```" in text:
+        text = text.replace("```json", "").replace("```", "").strip()
+    start = text.find("{")
+    end = text.rfind("}")
+    if start != -1 and end != -1:
+        text = text[start:end + 1]
+    return json.loads(text)
 
 def generate_curriculum(previous_titles=None):
-    """Generates viral, curiosity-gap tech video topics."""
+    """Generates viral, curiosity-gap tech video topics with auto-retry."""
     print("🤖 Generating viral curriculum topics...")
     client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
     history = ""
@@ -167,13 +177,19 @@ def generate_curriculum(previous_titles=None):
     Make titles punchy, intriguing, and modern (e.g., 'How AI Agents Actually Think', 'Why Vector Databases Changed Everything', 'Build Local AI Without Cloud APIs').
     Respond ONLY with valid JSON: {{"lessons": [{{"chapter": 1, "part": 1, "title": "...", "status": "pending", "youtube_id": null}}]}}
     """
-    response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
-    clean = response.text.strip().replace("```json", "").replace("```", "")
-    return json.loads(clean)
+    for attempt in range(1, 5):
+        try:
+            response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
+            return _extract_json(response.text)
+        except Exception as e:
+            print(f"⚠️ Curriculum attempt {attempt}/4 failed: {e}")
+            if attempt == 4:
+                raise
+            time.sleep(5 * attempt)
 
 
 def generate_lesson_content(lesson_title):
-    """Generates fast-paced, punchy YouTube script with strong hooks."""
+    """Generates fast-paced, punchy YouTube script with strong hooks and auto-retry."""
     print(f"🤖 Writing high-retention script for: '{lesson_title}'...")
     client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
     prompt = f"""
@@ -189,9 +205,17 @@ def generate_lesson_content(lesson_title):
     2. "short_form_highlight": Punchy 25-word viral hook for a YouTube Short.
     3. "hashtags": 6 trending space-separated hashtags.
     """
-    response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
-    clean = response.text.strip().replace("```json", "").replace("```", "")
-    return json.loads(clean)
+    for attempt in range(1, 5):
+        try:
+            response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
+            data = _extract_json(response.text)
+            print("✅ Lesson script generated successfully!")
+            return data
+        except Exception as e:
+            print(f"⚠️ Script attempt {attempt}/4 failed: {e}")
+            if attempt == 4:
+                raise
+            time.sleep(5 * attempt)
 
 
 def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title=None, slide_number=0, total_slides=0):
