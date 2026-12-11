@@ -4,15 +4,15 @@ google-api-python-client
 google-auth-httplib2
 google-auth-oauthlib
 
-# Text-to-Speech and Video Editing
-gTTS
+# Natural Neural Text-to-Speech and Video Editing
+edge-tts
 moviepy==1.0.3
 
-# For Pexels API
+# For Pixabay API
 requests
 
 # For image processing (e.g., slides, thumbnails)
 Pillow==9.5.0
 
-# ✅ For MP3 to WAV conversion
+# For MP3 to WAV conversion
 pydub
