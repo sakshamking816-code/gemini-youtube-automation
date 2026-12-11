@@ -2,12 +2,10 @@ name: Autonomous AI Course Generator
 
 on:
   schedule:
-    - cron: '0 17 * * *' # 10:30 PM IST (USA 12:00 PM EST)
-    - cron: '0 23 * * *' # 4:30 AM IST (USA 6:00 PM EST)
+    - cron: '0 17 * * *'
+    - cron: '0 23 * * *'
   workflow_dispatch:
 
-# A run takes far longer than the gap between a manual dispatch and the daily
-# schedule, so serialise them — two runs pushing to main race each other.
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
@@ -56,7 +54,7 @@ jobs:
         id: production-run
         env:
           GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
         run: python main.py
 
       - name: 🔎 Upload Audio Artifact for Debugging
@@ -93,9 +91,6 @@ jobs:
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
 
-          # The production run takes long enough that main can move on beneath us,
-          # which makes a plain push a non-fast-forward. Both files are generated
-          # artifacts, so replay this run's copies onto whatever main is now.
           STAGING=$(mktemp -d)
           cp content_plan.json "$STAGING/"
           if [ -f images/demo.gif ]; then cp images/demo.gif "$STAGING/"; fi
