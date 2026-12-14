@@ -51,9 +51,17 @@ def update_content_plan(plan):
 
 def build_three_parts(lesson, lesson_content):
     """Builds 3 connected Shorts parts with cliffhangers and Subscribe + Comment CTAs."""
+    if isinstance(lesson_content, list) and len(lesson_content) > 0:
+        lesson_content = lesson_content[0] if isinstance(lesson_content[0], dict) else {}
+    elif not isinstance(lesson_content, dict):
+        lesson_content = {}
+
     raw_parts = lesson_content.get("short_parts", [])
     if not isinstance(raw_parts, list) or len(raw_parts) < 3:
-        fallback_text = (lesson_content.get("short_form_highlight") or lesson["title"]).strip()
+        fallback_text = (lesson_content.get("short_form_highlight") or lesson["title"])
+        if isinstance(fallback_text, list):
+            fallback_text = " ".join(str(x) for x in fallback_text)
+        fallback_text = str(fallback_text).strip()
         raw_parts = [
             {"title": lesson["title"], "script": f"Part 1: {fallback_text}"},
             {"title": "How It Works", "script": f"Part 2 of {lesson['title']}: Here is how developers actually use this in production."},
@@ -69,9 +77,16 @@ def build_three_parts(lesson, lesson_content):
     parts_data = []
     for idx in range(3):
         part_num = idx + 1
-        item = raw_parts[idx]
-        part_keyword = (item.get("title") or lesson["title"]).strip()
-        body_script = (item.get("script") or "").strip()
+        item = raw_parts[idx] if isinstance(raw_parts[idx], dict) else {}
+        part_keyword = item.get("title") or lesson["title"]
+        if isinstance(part_keyword, list):
+            part_keyword = " ".join(str(x) for x in part_keyword)
+        part_keyword = str(part_keyword).strip()
+
+        body_script = item.get("script") or ""
+        if isinstance(body_script, list):
+            body_script = " ".join(str(x) for x in body_script)
+        body_script = str(body_script).strip()
 
         parts_data.append({
             "part_num": part_num,
@@ -90,9 +105,24 @@ def produce_three_shorts(lesson):
     unique_id = f"{datetime.datetime.now().strftime('%Y%m%d')}_{chapter_safe}_{part_safe}"
 
     lesson_content = generate_lesson_content(lesson['title'])
+    if isinstance(lesson_content, list) and len(lesson_content) > 0:
+        lesson_content = lesson_content[0] if isinstance(lesson_content[0], dict) else {}
+    elif not isinstance(lesson_content, dict):
+        lesson_content = {}
+
     parts = build_three_parts(lesson, lesson_content)
 
-    hashtags = lesson_content.get("hashtags", "#AI #Developer #LearnAI #Shorts")
+    raw_hashtags = lesson_content.get("hashtags", "#AI #Developer #LearnAI #Shorts")
+    if isinstance(raw_hashtags, list):
+        hashtags = " ".join(
+            tag if str(tag).startswith("#") else f"#{tag}"
+            for tag in raw_hashtags
+        ).strip()
+    else:
+        hashtags = str(raw_hashtags).strip()
+
+    if not hashtags:
+        hashtags = "#AI #Developer #LearnAI #Shorts"
     if "#shorts" not in hashtags.lower():
         hashtags = f"{hashtags} #Shorts"
 
