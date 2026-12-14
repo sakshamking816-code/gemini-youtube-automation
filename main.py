@@ -50,28 +50,15 @@ def update_content_plan(plan):
 
 
 def build_three_parts(lesson, lesson_content):
-    """
-    Lesson content ko 3 connected Shorts parts mein divide karta hai.
-    Agar generator.py se 'short_parts' (list of 3) aata hai toh use lega,
-    warna slides/highlight se 3 parts automatically bana dega.
-    """
-    if isinstance(lesson_content.get("short_parts"), list) and len(lesson_content["short_parts"]) >= 3:
-        raw_parts = lesson_content["short_parts"][:3]
-    else:
-        slides = lesson_content.get("long_form_slides", [])
-        highlight = (lesson_content.get("short_form_highlight") or lesson["title"]).strip()
-        if len(slides) >= 3:
-            raw_parts = [
-                f"{slides[0].get('title', '')}: {slides[0].get('content', '')}".strip(": "),
-                f"{slides[1].get('title', '')}: {slides[1].get('content', '')}".strip(": "),
-                f"{slides[2].get('title', '')}: {slides[2].get('content', '')}".strip(": "),
-            ]
-        else:
-            raw_parts = [
-                f"Part 1 of {lesson['title']}: {highlight}",
-                f"Part 2 of {lesson['title']}: Here is how developers actually apply this in real projects.",
-                f"Part 3 of {lesson['title']}: The biggest mistake to avoid and final pro tip."
-            ]
+    """Builds 3 connected Shorts parts with cliffhangers and Subscribe + Comment CTAs."""
+    raw_parts = lesson_content.get("short_parts", [])
+    if not isinstance(raw_parts, list) or len(raw_parts) < 3:
+        fallback_text = (lesson_content.get("short_form_highlight") or lesson["title"]).strip()
+        raw_parts = [
+            {"title": lesson["title"], "script": f"Part 1: {fallback_text}"},
+            {"title": "How It Works", "script": f"Part 2 of {lesson['title']}: Here is how developers actually use this in production."},
+            {"title": "The Pro Tip", "script": f"Part 3 of {lesson['title']}: Avoid this common mistake and boost your AI workflow."}
+        ]
 
     ctas = [
         "Subscribe and comment 'Part 2' below for the next part!",
@@ -79,21 +66,18 @@ def build_three_parts(lesson, lesson_content):
         "That's a wrap! Subscribe for more daily AI tips!"
     ]
 
-    slide_footers = [
-        "👉 Subscribe & Comment 'Part 2'!",
-        "👉 Subscribe & Comment 'Part 3'!",
-        "🔔 Subscribe for Daily AI Tips!"
-    ]
-
     parts_data = []
     for idx in range(3):
         part_num = idx + 1
-        body_text = raw_parts[idx].strip()
+        item = raw_parts[idx]
+        part_keyword = (item.get("title") or lesson["title"]).strip()
+        body_script = (item.get("script") or "").strip()
+
         parts_data.append({
             "part_num": part_num,
-            "voice_script": f"{body_text}\n\n{ctas[idx]}",
-            "slide_title": f"{lesson['title']} (Part {part_num}/3)",
-            "slide_content": f"{body_text}\n\n{slide_footers[idx]}\n#AI for developers by {YOUR_NAME}",
+            "hud_title": f"Part {part_num}/3 • {part_keyword}",
+            "voice_script": f"{body_script} {ctas[idx]}",
+            "body_script": body_script,
             "cta_text": ctas[idx]
         })
     return parts_data
@@ -123,8 +107,8 @@ def produce_three_shorts(lesson):
 
         slide_dir = OUTPUT_DIR / f"slides_short_p{part_num}_{unique_id}"
         slide_content = {
-            "title": p["slide_title"],
-            "content": p["slide_content"]
+            "title": p["hud_title"],
+            "content": p["voice_script"]
         }
         slide_path = generate_visuals(
             output_dir=slide_dir,
@@ -146,7 +130,8 @@ def produce_three_shorts(lesson):
 
         short_title = f"{lesson['title'][:75].rstrip()} - Part {part_num}/3 #Shorts"
         short_desc = (
-            f"{p['voice_script']}\n\n"
+            f"{p['body_script']}\n\n"
+            f"👉 {p['cta_text']}\n\n"
             f"Series: AI for Developers by {YOUR_NAME} (Part {part_num} of 3)\n\n"
             f"{hashtags}"
         )
@@ -166,7 +151,6 @@ def produce_three_shorts(lesson):
         else:
             print(f"❌ Failed uploading Part {part_num}/3")
 
-        # Har upload ke beech 30 sec gap taaki YouTube API rate-limit ya spam flag na kare
         if part_num < 3 and video_id:
             print("⏳ Waiting 30 seconds before uploading next part...")
             time.sleep(30)
