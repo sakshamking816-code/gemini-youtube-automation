@@ -1,4 +1,4 @@
-name: Autonomous AI Course Generator
+name: Autonomous AI Shorts Generator
 
 on:
   schedule:
@@ -71,18 +71,18 @@ jobs:
           name: final-videos
           path: output/*.mp4
 
-      - name: 🎞️ Generate demo GIF from latest video
+      - name: 🎞️ Generate demo GIF from latest Short
         if: steps.production-run.outcome == 'success'
         run: |
-          VIDEO=$(ls output/long_video_*.mp4 2>/dev/null | head -n 1)
+          VIDEO=$(ls output/short_p1_*.mp4 2>/dev/null | head -n 1)
           if [ -n "$VIDEO" ]; then
-            echo "✅ Found video: $VIDEO — converting to GIF..."
-            ffmpeg -y -ss 0 -t 12 -i "$VIDEO" \
-              -filter_complex "[0:v] fps=8,scale=320:-1:flags=lanczos,split [a][b];[a] palettegen [p];[b][p] paletteuse" \
+            echo "✅ Found Short: $VIDEO — converting to GIF..."
+            ffmpeg -y -ss 0 -t 10 -i "$VIDEO" \
+              -filter_complex "[0:v] fps=8,scale=270:-1:flags=lanczos,split [a][b];[a] palettegen [p];[b][p] paletteuse" \
               images/demo.gif
             echo "✅ Demo GIF created at images/demo.gif"
           else
-            echo "⚠️ No long video found in output/, skipping GIF creation."
+            echo "⚠️ No Short video found in output/, skipping GIF creation."
           fi
 
       - name: 💾 Commit and push content plan and demo GIF
@@ -108,7 +108,7 @@ jobs:
               exit 0
             fi
 
-            git commit -m "feat: Update content plan and demo GIF after daily video production"
+            git commit -m "feat: Update content plan and demo GIF after 3-part Shorts production"
             if git push; then
               echo "✅ Pushed on attempt $attempt."
               exit 0
