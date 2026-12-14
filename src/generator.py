@@ -173,21 +173,24 @@ def generate_curriculum(previous_titles=None):
 
 
 def generate_lesson_content(lesson_title):
-    """Generates fast-paced, punchy YouTube script with strong hooks."""
-    print(f"🤖 Writing high-retention script for: '{lesson_title}'...")
+    """Generates a 3-part cliffhanger YouTube Shorts series for a single topic."""
+    print(f"🤖 Writing 3-part viral Shorts scripts for: '{lesson_title}'...")
     client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
     prompt = f"""
-    You are Fireship creating a fast-paced, high-energy tech video on '{lesson_title}' for 'AI for Developers by {YOUR_NAME}'.
+    You are Fireship creating a 3-part YouTube Shorts series on '{lesson_title}' for 'AI for Developers by {YOUR_NAME}'.
+
+    Break this single topic into 3 connected, high-retention Shorts (Part 1, Part 2, Part 3):
+    - Part 1 (The Hook & Core Problem): Start with a shocking fact or bold hook. End with a strong curiosity cliffhanger leading into Part 2 (do NOT include any subscribe CTA, the system adds it automatically).
+    - Part 2 (The Mechanism / How It Works): Pick up right where Part 1 left off, explain the secret or technical mechanism fast, and end with a cliffhanger leading into Part 3.
+    - Part 3 (The Payoff & Pro Tip): Deliver the final mind-blowing takeaway or real-world developer trick that completes the story.
 
     Rules:
-    - NO boring intros like "Welcome back to another video". Start Slide 1 with a shocking fact or bold hook!
-    - Short, punchy spoken sentences (20-32 words per slide) so the pacing feels super fast.
-    - Each slide title should be a 2-4 word visual keyword/headline (e.g., "The Hidden Bottleneck", "How Tokens Work", "Real World Demo").
+    - Each part's "script" MUST be 32 to 45 words (fast-paced, punchy spoken sentences, no fluff).
+    - Each part's "title" MUST be a 2-4 word visual keyword/headline (e.g., "The Hidden Bottleneck", "Inside Neural Weights", "The 10x Fix") so stock video search finds great clips.
 
     Return ONLY valid JSON with:
-    1. "long_form_slides": 8 slide objects with "title" and "content".
-    2. "short_form_highlight": Punchy 25-word viral hook for a YouTube Short.
-    3. "hashtags": 6 trending space-separated hashtags.
+    1. "short_parts": An array of exactly 3 objects, each with "title" and "script".
+    2. "hashtags": 6 trending space-separated hashtags including #Shorts.
     """
     response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
     clean = response.text.strip().replace("```json", "").replace("```", "")
