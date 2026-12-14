@@ -172,7 +172,9 @@ async def _tts_with_word_timings_fallback(text, mp3_path):
 
 
 def text_to_speech_with_captions(text, output_path):
-    print(f"🎤 Generating Kokoro-TTS voiceover ({KOKORO_VOICE}, no API key)...")
+    if isinstance(text, list):
+        text = " ".join(str(item) for item in text)
+    print(f" Generating Kokoro-TTS voiceover ({KOKORO_VOICE}, no API key)...")
     wav_path = output_path.with_suffix('.wav')
     timing_path = output_path.with_suffix('.json')
 
