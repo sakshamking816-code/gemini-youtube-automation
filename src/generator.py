@@ -1,7 +1,8 @@
 # FILE: src/generator.py
-# CHANNEL 2: USA PERSONAL FINANCE & WEALTH ENGINE (100% Free Unlimited Kokoro-TTS + Moving Pixabay HD Clips + Popping Subtitles)
+# CHANNEL 1: USA AI TIPS & TECH HACKS ENGINE (Fixed AI Prompts + Tech Clips + Clean Audio Sync)
 
 import os
+import re
 import json
 import time
 import random
@@ -32,12 +33,11 @@ AudioSegment.converter = imageio_ffmpeg.get_ffmpeg_exe()
 ASSETS_PATH = Path("assets")
 FONT_FILE = ASSETS_PATH / "fonts/arial.ttf"
 BACKGROUND_MUSIC_PATH = ASSETS_PATH / "music/bg_music.mp3"
-CHANNEL_NAME = "Wealth Blueprint USA"
-YOUR_NAME = "Wealth Blueprint USA"
+CHANNEL_NAME = "AI & Tech Hacks USA"  # <-- Yahan apne AI channel ka naam likh lena
+YOUR_NAME = "AI & Tech Hacks USA"
 
-# 100% Free Local Neural Voice (No API Key Needed)
-KOKORO_VOICE = "af_bella"  # Warm, natural American male YouTuber voice (also try "am_fenrir" or "af_heart")
-FALLBACK_VOICE_NAME = "en-US-BrianMultilingualNeural"
+KOKORO_VOICE = "am_adam"
+FALLBACK_VOICE_NAME = "en-US-AndrewMultilingualNeural"
 
 _KOKORO_INSTANCE = None
 
@@ -46,7 +46,6 @@ if os.name == 'posix':
 
 
 def _get_kokoro():
-    """Downloads Kokoro ONNX model once into /tmp and caches it in memory."""
     global _KOKORO_INSTANCE
     if _KOKORO_INSTANCE is not None:
         return _KOKORO_INSTANCE
@@ -61,7 +60,7 @@ def _get_kokoro():
     base_url = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0"
     for fpath, fname in [(model_path, "kokoro-v1.0.onnx"), (voices_path, "voices-v1.0.bin")]:
         if not fpath.exists() or fpath.stat().st_size < 1024:
-            print(f"⬇️ Downloading {fname} (one-time setup)...")
+            print(f"Downloading {fname} (one-time setup)...")
             with requests.get(f"{base_url}/{fname}", stream=True, timeout=120) as r:
                 r.raise_for_status()
                 with open(fpath, "wb") as f:
@@ -72,23 +71,34 @@ def _get_kokoro():
     return _KOKORO_INSTANCE
 
 
-def download_pixabay_video(query, video_type, temp_dir):
-    """Downloads real moving HD finance/money/business video clips from Pixabay."""
+def download_pixabay_video(visual_query, video_type, temp_dir, used_urls=None):
+    """Downloads real, topic-matched HD AI/coding/tech clips from Pixabay without repeats."""
     pixabay_api_key = os.getenv("PIXABAY_API_KEY")
     if not pixabay_api_key:
-        print("⚠️ PIXABAY_API_KEY missing!")
+        print("PIXABAY_API_KEY missing!")
         return None
 
-    clean_words = [w for w in query.split() if len(w) > 2][:2]
-    short_query = " ".join(clean_words) if clean_words else "finance money"
+    if used_urls is None:
+        used_urls = set()
 
-    search_terms = [
-        short_query,
-        "stock market chart",
-        "counting money cash",
-        "business success",
-        "city skyline finance",
-    ]
+    cleaned = re.sub(r'[^a-zA-Z\s]', '', visual_query or "").strip()
+    clean_words = [w for w in cleaned.split() if len(w) > 2][:2]
+    short_query = " ".join(clean_words) if clean_words else ""
+
+    banned_tags = {
+        "child", "children", "kid", "kids", "baby", "toddler",
+        "family", "daughter", "son", "wedding", "party", "nature", "flower"
+    }
+
+    search_terms = [short_query] if short_query else []
+    search_terms.extend([
+        "artificial intelligence",
+        "coding programming",
+        "laptop typing",
+        "futuristic technology",
+        "data network",
+        "computer screen",
+    ])
 
     for term in search_terms:
         try:
@@ -96,46 +106,60 @@ def download_pixabay_video(query, video_type, temp_dir):
                 "key": pixabay_api_key,
                 "q": term,
                 "video_type": "film",
+                "category": "computer",
                 "safesearch": "true",
-                "per_page": 10,
+                "per_page": 15,
             }
             resp = requests.get("https://pixabay.com/api/videos/", params=params, timeout=15)
             resp.raise_for_status()
             hits = resp.json().get("hits", [])
             if not hits:
+                params.pop("category", None)
+                resp = requests.get("https://pixabay.com/api/videos/", params=params, timeout=15)
+                hits = resp.json().get("hits", [])
+
+            if not hits:
                 continue
 
             random.shuffle(hits)
             for hit in hits:
+                raw_tags = hit.get("tags", "")
+                tag_set = {t.strip().lower() for t in raw_tags.split(",")}
+                if tag_set.intersection(banned_tags):
+                    continue
+
                 videos = hit.get("videos", {})
                 vid_info = videos.get("medium") or videos.get("large") or videos.get("small")
                 if not vid_info or not vid_info.get("url"):
                     continue
 
                 vid_url = vid_info["url"]
-                local_path = Path(temp_dir) / f"fin_{random.randint(10000, 99999)}.mp4"
+                if vid_url in used_urls:
+                    continue
+
+                used_urls.add(vid_url)
+                local_path = Path(temp_dir) / f"ai_{random.randint(10000, 99999)}.mp4"
                 with requests.get(vid_url, stream=True, timeout=25) as r:
                     r.raise_for_status()
                     with open(local_path, "wb") as f:
                         for chunk in r.iter_content(chunk_size=65536):
                             f.write(chunk)
 
-                print(f"🎥 Downloaded finance HD video clip for: '{term}'")
+                print(f"Downloaded AI/Tech clip for '{term}' (tags: {raw_tags})")
                 return str(local_path)
         except Exception as e:
-            print(f"⚠️ Pixabay fetch failed for '{term}': {e}")
+            print(f"Pixabay fetch failed for '{term}': {e}")
             continue
 
     return None
 
 
 def _estimate_word_timings(text, total_duration):
-    """Creates accurate proportional word timings for popping subtitles."""
     words = text.split()
     if not words:
         return []
 
-    weights = [max(len(w), 2) + (3 if w[-1] in ".!?," else 0) for w in words]
+    weights = [max(len(w), 2) + (3 if w[-1] in ".!?—" else 0) for w in words]
     total_weight = sum(weights)
     usable_dur = max(total_duration - 0.15, 0.5)
 
@@ -153,7 +177,7 @@ def _estimate_word_timings(text, total_duration):
 
 
 async def _tts_with_word_timings_fallback(text, mp3_path):
-    communicate = edge_tts.Communicate(text, FALLBACK_VOICE_NAME, rate="+0%", pitch="-2Hz")
+    communicate = edge_tts.Communicate(text, FALLBACK_VOICE_NAME, rate="+2%", pitch="+0Hz")
     word_events = []
 
     with open(mp3_path, "wb") as audio_file:
@@ -174,14 +198,13 @@ async def _tts_with_word_timings_fallback(text, mp3_path):
 def text_to_speech_with_captions(text, output_path):
     if isinstance(text, list):
         text = " ".join(str(item) for item in text)
-    print(f" Generating Kokoro-TTS voiceover ({KOKORO_VOICE}, no API key)...")
+    print(f"Generating Kokoro-TTS voiceover ({KOKORO_VOICE}, no API key)...")
     wav_path = output_path.with_suffix('.wav')
     timing_path = output_path.with_suffix('.json')
 
-    # 1. Primary: Free Unlimited Local Kokoro-TTS
     try:
         kokoro = _get_kokoro()
-        samples, sample_rate = kokoro.create(text, voice=KOKORO_VOICE, speed=1.02, lang="en-us")
+        samples, sample_rate = kokoro.create(text, voice=KOKORO_VOICE, speed=1.04, lang="en-us")
         sf.write(str(wav_path), samples, sample_rate, subtype="PCM_16")
 
         dur_sec = len(samples) / float(sample_rate)
@@ -189,12 +212,11 @@ def text_to_speech_with_captions(text, output_path):
         with open(timing_path, "w", encoding="utf-8") as f:
             json.dump(word_events, f)
 
-        print("✅ Kokoro-TTS audio generated!")
+        print("Kokoro-TTS audio generated!")
         return wav_path
     except Exception as e:
-        print(f"⚠️ Kokoro-TTS failed ({e}), switching to Edge-TTS fallback...")
+        print(f"Kokoro-TTS failed ({e}), switching to Edge-TTS fallback...")
 
-    # 2. Automatic fallback to Edge-TTS
     temp_mp3 = str(output_path).replace('.mp3', '_temp.mp3')
     for attempt in range(1, 5):
         try:
@@ -223,18 +245,17 @@ def text_to_speech(text, output_path):
 
 
 def generate_curriculum(previous_titles=None):
-    """Generates viral US personal finance & investing video topics."""
-    print("🤖 Generating new finance curriculum topics...")
+    print("Generating new AI & Tech tips topics...")
     client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
     history = ""
     if previous_titles:
         formatted = "\n".join([f"{i+1}. {t}" for i, t in enumerate(previous_titles)])
-        history = f"Already covered:\n{formatted}\nGenerate fresh topics.\n"
+        history = f"Already covered:\n{formatted}\nGenerate fresh AI topics.\n"
 
     prompt = f"""
-    You are a top US personal finance YouTuber (like Graham Stephan or Andrei Jikh). Create 20 high-curiosity video topics for '{CHANNEL_NAME}'.
+    You are a viral US AI & Tech creator (like Matt Wolfe or Fireship). Create 20 high-curiosity video topics for '{CHANNEL_NAME}'.
     {history}
-    Focus on saving money, investing for beginners, credit scores, side hustles, compound interest, and avoiding debt traps.
+    Focus on free AI tools, ChatGPT & Claude prompt hacks, Python/coding automation tricks, AI productivity secrets, and hidden browser/developer tools.
     Respond ONLY with valid JSON: {{"lessons": [{{"chapter": 1, "part": 1, "title": "...", "status": "pending", "youtube_id": null}}]}}
     """
     response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
@@ -243,23 +264,23 @@ def generate_curriculum(previous_titles=None):
 
 
 def generate_lesson_content(lesson_title):
-    """Generates natural, human-sounding US YouTuber script with casual contractions and pauses."""
-    print(f"🤖 Writing natural YouTuber script for: '{lesson_title}'...")
+    print(f"Writing AI & Tech script for: '{lesson_title}'...")
     client = genai.Client(api_key=os.environ["GOOGLE_API_KEY"])
     prompt = f"""
-    Write a natural, spoken-word YouTube script on '{lesson_title}' as if a 26-year-old American finance YouTuber is talking to a friend over coffee.
+    Write a fast-paced, spoken-word YouTube script on '{lesson_title}' as if an American AI engineer is sharing secret tech hacks with a friend.
 
     CRITICAL VOICE RULES (to sound human, NOT robotic):
-    - ALWAYS use casual contractions: "don't", "you're", "here's", "that's", "it's", "won't". Never write stiff textbook phrases like "do not" or "moreover".
-    - Start sentences naturally with words like "Look,", "Honestly,", "Think about it—", "Here's the crazy part:".
-    - Use dashes (—) and commas so the narrator takes natural breaths between thoughts.
-    - Keep each slide punchy (22-30 words) with real US dollar examples ($100, $500/month, S&P 500).
-    - Each slide title must be a 2-3 word visual keyword (e.g., "The $100k Rule", "Hidden Bank Trap", "Smart Investing").
+- ALWAYS use casual contractions: "don't", "you're", "here's", "that's", "it's", "won't".
+- Start sentences with high-retention hooks like "Stop doing this—", "Here's an AI secret:", "Most developers miss this:", "Watch what happens when...".
+- Use dashes (—) and commas for natural pacing.
+- Keep each slide punchy (22-30 words) with actionable AI tools, prompt frameworks, or developer shortcuts.
+- Each slide "title" must be a 2-3 word display badge (e.g., "Secret AI Tool", "Prompt Hack #1", "10x Faster Code").
+- Each slide MUST also have a "visual_query": a simple 2-word Pixabay stock video search term matching the tech scene (ONLY plain English words, NO numbers/symbols—e.g., "coding screen", "artificial intelligence", "laptop typing", "server room", "robot hand", "data network").
 
     Return ONLY valid JSON with:
-    1. "long_form_slides": 8 slide objects with "title" and "content".
-    2. "short_form_highlight": Punchy 22-word casual hook for a YouTube Short.
-    3. "hashtags": 6 trending finance hashtags.
+1. "long_form_slides": 8 slide objects with "title", "content", and "visual_query".
+2. "short_form_highlight": Punchy 22-word hook for a YouTube Short.
+3. "hashtags": 6 trending AI & tech hashtags ("#AI #AITools #TechTips #ChatGPT #Coding #Shorts").
     """
     response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
     clean = response.text.strip().replace("```json", "").replace("```", "")
@@ -272,16 +293,16 @@ def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title
     width, height = (1920, 1080) if video_type == 'long' else (1080, 1920)
 
     if is_thumbnail:
-        img = Image.new("RGB", (width, height), (8, 22, 16))
+        img = Image.new("RGB", (width, height), (10, 16, 34))
         draw = ImageDraw.Draw(img)
-        draw.rectangle([24, 24, width - 24, height - 24], outline=(16, 185, 129), width=12)
+        draw.rectangle([24, 24, width - 24, height - 24], outline=(56, 189, 248), width=12)
         try:
             font = ImageFont.truetype(str(FONT_FILE), 92 if video_type == 'long' else 102)
             badge_font = ImageFont.truetype(str(FONT_FILE), 42)
         except IOError:
             font = badge_font = ImageFont.load_default()
 
-        draw.text((80, 75), f"SMART MONEY  •  {CHANNEL_NAME.upper()}", font=badge_font, fill=(16, 185, 129))
+        draw.text((80, 75), f"AI & TECH  •  {CHANNEL_NAME.upper()}", font=badge_font, fill=(56, 189, 248))
 
         words = thumbnail_title.upper().split()
         lines, curr = [], ""
@@ -309,6 +330,7 @@ def generate_visuals(output_dir, video_type, slide_content=None, thumbnail_title
     meta = {
         "title": slide_content.get("title", ""),
         "content": slide_content.get("content", ""),
+        "visual_query": slide_content.get("visual_query", "artificial intelligence"),
         "slide_number": slide_number,
         "total_slides": total_slides,
     }
@@ -347,9 +369,9 @@ def _render_caption_banner(text, width, height, highlight=True):
         draw.rounded_rectangle(
             [x - pad_x, y - pad_y, x + (bbox[2] - bbox[0]) + pad_x, y + (bbox[3] - bbox[1]) + pad_y],
             radius=18,
-            fill=(6, 16, 12, 215)
+            fill=(8, 14, 28, 220)
         )
-        text_color = (52, 211, 153) if highlight else (255, 255, 255)
+        text_color = (56, 189, 248) if highlight else (255, 255, 255)
         draw.text((x, y), line, font=font, fill=text_color, stroke_width=4, stroke_fill=(0, 0, 0))
         y += line_h
 
@@ -367,14 +389,14 @@ def _render_top_hud(title, slide_num, total_slides, width, height):
 
     if total_slides > 0:
         progress_w = int(width * (slide_num / total_slides))
-        draw.rectangle([0, 0, width, 10], fill=(20, 40, 32, 200))
-        draw.rectangle([0, 0, progress_w, 10], fill=(16, 185, 129, 255))
+        draw.rectangle([0, 0, width, 10], fill=(20, 30, 52, 200))
+        draw.rectangle([0, 0, progress_w, 10], fill=(56, 189, 248, 255))
 
     label = f"  {title.upper()}  "
     bbox = draw.textbbox((0, 0), label, font=title_font)
     pill_w = (bbox[2] - bbox[0]) + 40
     pill_h = (bbox[3] - bbox[1]) + 28
-    draw.rounded_rectangle([50, 45, 50 + pill_w, 45 + pill_h], radius=16, fill=(6, 18, 14, 205), outline=(16, 185, 129, 255), width=3)
+    draw.rounded_rectangle([50, 45, 50 + pill_w, 45 + pill_h], radius=16, fill=(10, 18, 36, 210), outline=(56, 189, 248, 255), width=3)
     draw.text((70, 57), label, font=title_font, fill=(255, 255, 255))
 
     wbbox = draw.textbbox((0, 0), CHANNEL_NAME, font=tag_font)
@@ -383,32 +405,34 @@ def _render_top_hud(title, slide_num, total_slides, width, height):
 
 
 def create_video(slide_paths, audio_paths, output_path, video_type):
-    print(f"🎬 Rendering {video_type} finance video with moving clips & animated captions...")
+    print(f"Rendering {video_type} AI & Tech video with topic-matched clips & clean audio...")
     w, h = (1920, 1080) if video_type == 'long' else (1080, 1920)
-    temp_dir = tempfile.mkdtemp(prefix="fin_clips_")
+    temp_dir = tempfile.mkdtemp(prefix="ai_clips_")
     scene_clips = []
     open_resources = []
+    used_urls = set()
 
     try:
         for idx, (slide_meta_path, audio_path) in enumerate(zip(slide_paths, audio_paths)):
             audio_clip = AudioFileClip(str(audio_path))
             open_resources.append(audio_clip)
-            duration = audio_clip.duration + 0.25
+            duration = audio_clip.duration + 0.30
 
             if str(slide_meta_path).endswith(".json") and os.path.exists(slide_meta_path):
                 with open(slide_meta_path, "r", encoding="utf-8") as f:
                     meta = json.load(f)
             else:
-                meta = {"title": CHANNEL_NAME, "content": "", "slide_number": idx + 1, "total_slides": len(slide_paths)}
+                meta = {"title": CHANNEL_NAME, "content": "", "visual_query": "artificial intelligence", "slide_number": idx + 1, "total_slides": len(slide_paths)}
 
-            title = meta.get("title", "Smart Money")
+            title = meta.get("title", "AI Hacks")
             content_text = meta.get("content", "")
+            visual_query = meta.get("visual_query", title)
 
             bg_segments = []
             remaining = duration
             while remaining > 0.1:
                 seg_dur = min(4.5, remaining)
-                vid_file = download_pixabay_video(title, video_type, temp_dir)
+                vid_file = download_pixabay_video(visual_query, video_type, temp_dir, used_urls=used_urls)
                 if vid_file and os.path.exists(vid_file):
                     vclip = VideoFileClip(vid_file).without_audio()
                     open_resources.append(vclip)
@@ -428,12 +452,12 @@ def create_video(slide_paths, audio_paths, output_path, video_type):
                     vclip = vclip.crop(x_center=vclip.w / 2, y_center=vclip.h / 2, width=w, height=h)
                     bg_segments.append(vclip)
                 else:
-                    fallback_arr = np.array(Image.new("RGB", (w, h), (8, 22, 16)))
+                    fallback_arr = np.array(Image.new("RGB", (w, h), (10, 16, 34)))
                     bg_segments.append(ImageClip(fallback_arr).set_duration(seg_dur))
                 remaining -= seg_dur
 
             bg_track = concatenate_videoclips(bg_segments, method="compose").set_duration(duration)
-            tint_arr = np.array(Image.new("RGBA", (w, h), (4, 14, 10, 85)))
+            tint_arr = np.array(Image.new("RGBA", (w, h), (6, 12, 24, 85)))
             tint = ImageClip(tint_arr).set_duration(duration)
             hud_arr = _render_top_hud(title, meta.get("slide_number", idx + 1), meta.get("total_slides", len(slide_paths)), w, h)
             hud_clip = ImageClip(hud_arr).set_duration(duration)
@@ -490,7 +514,7 @@ def create_video(slide_paths, audio_paths, output_path, video_type):
             preset="fast",
             threads=4,
         )
-        print(f"✅ Finance {video_type} video rendered successfully!")
+        print(f"AI & Tech {video_type} video rendered successfully!")
 
     finally:
         for res in open_resources:
