@@ -3,152 +3,398 @@
     {
       "chapter": 1,
       "part": 1,
-      "title": "What is AI actually? Demystifying the Magic",
-      "status": "complete",
+      "title": "What is AI Actually? Beyond the Sci-Fi Hype (Ch 1 - Part 1/3) #ai #tech",
+      "status": "pending",
       "youtube_id": null,
-      "youtube_ids": [
-        "crIpTMXhmME",
-        "bQRpPxrYGGU",
-        "G3jGNLw7Ysg"
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "futuristic artificial intelligence glowing neural network",
+          "narration": "Most people picture Artificial Intelligence as a conscious robot brain hiding inside a server, but in reality, it is pure statistics and linear algebra running at massive scale. Traditional software follows rigid if-else rules written by humans, whereas AI learns patterns directly from millions of data examples."
+        },
+        {
+          "visual_query": "data numbers flowing fast on dark computer screen",
+          "narration": "Think of an AI model as a giant mathematical function containing billions of adjustable dials called weights. During training, we feed the model massive datasets of text or images, and every time it makes a wrong prediction, an algorithm called backpropagation slightly tweaks those dials to shrink the error."
+        },
+        {
+          "visual_query": "developer analyzing machine learning graph visualization",
+          "narration": "After repeating this cycle billions of times on powerful GPUs, the model predicts the next word, pixel, or action with uncanny accuracy. There is zero magic involved—just probability distributions computed in milliseconds. In Part 2, we open the hood to see how Neural Networks mimic human brain cells."
+        }
       ]
     },
     {
       "chapter": 1,
       "part": 2,
-      "title": "The Brain of AI: How Neural Networks Mimic Our Own",
-      "status": "complete",
+      "title": "How Neural Networks Mimic the Human Brain (Ch 1 - Part 2/3) #deeplearning #ai",
+      "status": "pending",
       "youtube_id": null,
-      "youtube_ids": [
-        "oMp-s7ikMM0",
-        "-jyQEEF68kE",
-        "wBksCFiWN4Y"
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "biological neurons firing electrical pulses close up",
+          "narration": "Inside your brain, billions of biological neurons fire electrical signals whenever you recognize a voice or solve a puzzle. Artificial Neural Networks copy this exact blueprint using stacked layers of mathematical nodes connected together inside software."
+        },
+        {
+          "visual_query": "multi layer perceptron neural network diagram glowing",
+          "narration": "Raw data enters through an input layer, travels through hidden layers where each connection multiplies numbers by learned weights, and exits through an output layer. Activation functions like ReLU decide which signals are strong enough to pass forward, allowing the network to capture complex non-linear patterns."
+        },
+        {
+          "visual_query": "blinking lights on gpu server rack in data center",
+          "narration": "When engineers stack dozens or hundreds of these hidden layers together, that is what we call Deep Learning. Each deeper layer learns more abstract concepts—from simple edges to complete objects or grammar rules. In Part 3, see how Transformers turned neural networks into modern ChatGPT."
+        }
+      ]
+    },
+    {
+      "chapter": 1,
+      "part": 3,
+      "title": "Transformers & Attention: How LLMs Actually Think (Ch 1 - Part 3/3) #chatgpt #aidev",
+      "status": "pending",
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "glowing words connecting with digital laser lines",
+          "narration": "Before 2017, AI models read sentences one word at a time from left to right, which meant they often forgot the start of a long paragraph by the time they reached the end. Everything changed when researchers introduced the Transformer architecture powered by Self-Attention."
+        },
+        {
+          "visual_query": "matrix heatmap visualization on dark code monitor",
+          "narration": "Self-Attention lets an AI model look at every word in a sentence simultaneously and compute attention scores between them. That is how the model immediately knows whether the word bank refers to a river or a financial institution based on surrounding context."
+        },
+        {
+          "visual_query": "programmer running local llm terminal command",
+          "narration": "By stacking attention blocks with billions of parameters, Large Language Models predict the most probable next token one step at a time with remarkable fluency. Save Chapter 1 to master AI fundamentals, and subscribe for Chapter 2 where we build real LLM apps."
+        }
+      ]
+    },
+    {
+      "chapter": 2,
+      "part": 1,
+      "title": "Tokens & Context Windows: How AI Reads Your Prompts (Ch 2 - Part 1/3) #llm #python",
+      "status": "pending",
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "text breaking into glowing digital blocks on screen",
+          "narration": "Large Language Models never actually read words or letters the way humans do. Before your prompt even reaches the neural network, a tokenizer slices your text into small chunks called tokens—which can be whole words, prefixes, or single punctuation marks."
+        },
+        {
+          "visual_query": "developer inspecting json token ids in terminal",
+          "narration": "In English, one thousand tokens equals roughly seven hundred and fifty words, and each token gets mapped to a unique integer ID inside a massive vocabulary table. Because models compute relationships across every token pair, longer prompts require exponentially more memory and compute."
+        },
+        {
+          "visual_query": "progress bar filling up on dark computer interface",
+          "narration": "That total memory limit is called the Context Window—the maximum number of input plus output tokens an LLM can hold in active working memory at once. Exceed it, and the model starts dropping earlier instructions. In Part 2, learn how Temperature and Top-P control AI creativity."
+        }
+      ]
+    },
+    {
+      "chapter": 2,
+      "part": 2,
+      "title": "Temperature & Top-P: Control AI Creativity vs Accuracy (Ch 2 - Part 2/3) #aidev #coding",
+      "status": "pending",
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "audio mixer sliders adjusting glowing levels",
+          "narration": "Every time an LLM generates a response, it does not pick a single guaranteed word—it outputs a probability list across tens of thousands of possible next tokens. Two hyperparameters, Temperature and Top-P, control how the model samples from that list."
+        },
+        {
+          "visual_query": "python code showing api temperature parameter",
+          "narration": "Setting Temperature near zero forces the model to always pick the highest-probability token, making outputs deterministic, factual, and ideal for coding or JSON extraction. Raising Temperature toward one flattens the probability curve, letting less likely words win for creative brainstorming."
+        },
+        {
+          "visual_query": "data distribution bell curve glowing on dark background",
+          "narration": "Top-P, also called nucleus sampling, dynamically cuts off the tail of low-probability tokens once their cumulative probability hits your threshold like zero point nine. Tuning these two knobs stops hallucinations cold. In Part 3, master System Prompts and Structured JSON Outputs."
+        }
       ]
     },
     {
       "chapter": 2,
       "part": 3,
-      "title": "Generative AI: Teaching Computers to Imagine",
+      "title": "Enforce Strict JSON Outputs From Any LLM API (Ch 2 - Part 3/3) #python #api",
       "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": 2,
-      "part": 4,
-      "title": "LLMs Explained: The Librarian Who Read Everything",
-      "status": "pending",
-      "youtube_id": null
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "frustrated developer staring at broken json syntax error",
+          "narration": "Nothing breaks an automated Python pipeline faster than an LLM wrapping your JSON response in conversational filler like 'Here is your data' or missing a closing bracket. Relying on polite prompting alone will eventually crash your production parser."
+        },
+        {
+          "visual_query": "clean pydantic schema python code on dark monitor",
+          "narration": "Modern LLM APIs solve this with Structured Outputs via constrained decoding. You define a strict Pydantic BaseModel in Python specifying exact field names and data types, and pass that schema into the response format parameter."
+        },
+        {
+          "visual_query": "green checkmark validated json payload on terminal",
+          "narration": "Under the hood, the inference engine masks out any token that would violate your JSON schema during generation, guaranteeing one hundred percent parseable objects every single run. Save Chapter 2 for your next API build, and subscribe for Chapter 3 on Vector Databases and RAG."
+        }
+      ]
     },
     {
       "chapter": 3,
-      "part": 5,
-      "title": "Prompt Engineering: Speaking the Language of Models",
+      "part": 1,
+      "title": "Vector Embeddings: How AI Understands Meaning (Ch 3 - Part 1/3) #vectordb #ai",
       "status": "pending",
-      "youtube_id": null
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "3d scatter plot points clustering in glowing space",
+          "narration": "Traditional databases search for exact keyword matches, so searching for 'affordable laptop' completely misses a document titled 'budget notebook computer.' Vector embeddings solve this by converting text, images, or audio into dense arrays of floating-point numbers representing pure semantic meaning."
+        },
+        {
+          "visual_query": "mathematical vector coordinates floating on screen",
+          "narration": "An embedding model maps every sentence into a high-dimensional space with over a thousand axes. Concepts with similar meanings—like 'king' and 'monarch' or 'bug' and 'exception'—land right next to each other geometrically inside that vector space."
+        },
+        {
+          "visual_query": "laser measuring angle between two glowing vectors",
+          "narration": "To find relevant information, software computes Cosine Similarity—measuring the angle between your query vector and stored document vectors in milliseconds. Once you have thousands of vectors, where do you store them? In Part 2, we unpack Vector Databases and RAG architecture."
+        }
+      ]
     },
     {
       "chapter": 3,
-      "part": 6,
-      "title": "Context is King: Introduction to RAG (Retrieval Augmented Generation)",
+      "part": 2,
+      "title": "RAG Explained: Chat With Your Private PDFs & Docs (Ch 3 - Part 2/3) #rag #python",
       "status": "pending",
-      "youtube_id": null
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "stack of digital documents feeding into ai pipeline",
+          "narration": "Fine-tuning an LLM on your private company documents is expensive, slow, and goes stale the moment a file updates. Retrieval-Augmented Generation, or RAG, gives your AI live access to private knowledge without retraining a single model weight."
+        },
+        {
+          "visual_query": "database search retrieving top matching text chunks",
+          "narration": "First, you split your PDFs into overlapping text chunks, generate vector embeddings for each chunk, and store them inside a vector database like ChromaDB, Qdrant, or pgvector. When a user asks a question, you embed their query and retrieve the top three matching chunks."
+        },
+        {
+          "visual_query": "prompt template combining context and user question",
+          "narration": "You inject those retrieved paragraphs directly into the LLM prompt as grounded reference context, instructing the model to answer strictly from those facts. This slashes hallucinations dramatically. In Part 3, learn the chunking and reranking tricks that separate toy RAG from production."
+        }
+      ]
+    },
+    {
+      "chapter": 3,
+      "part": 3,
+      "title": "Fix Bad RAG Results With Hybrid Search & Reranking (Ch 3 - Part 3/3) #aidev #search",
+      "status": "pending",
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "magnifying glass scanning rows of code and numbers",
+          "narration": "Pure vector search often fails on exact product codes, error strings, or rare acronyms because embeddings blur specific identifiers into general concepts. Production RAG pipelines fix this using Hybrid Search—combining dense vector similarity with classic BM25 keyword matching."
+        },
+        {
+          "visual_query": "sorting algorithm reordering cards by relevance score",
+          "narration": "Next, instead of feeding ten noisy chunks straight into your expensive LLM, pass the top twenty candidates through a Cross-Encoder Reranker model. Unlike embeddings, a reranker reads the query and each document side-by-side to score true contextual relevance."
+        },
+        {
+          "visual_query": "clean analytics dashboard showing high accuracy metrics",
+          "narration": "You keep only the top three reranked chunks, cutting token costs while boosting answer accuracy dramatically. Save Chapter 3 to upgrade your RAG pipelines, and subscribe for Chapter 4 where we build autonomous AI Agents."
+        }
+      ]
     },
     {
       "chapter": 4,
-      "part": 7,
-      "title": "Vector Databases: Finding Needles in Haystacks",
+      "part": 1,
+      "title": "AI Agents vs Chatbots: How Tool Calling Works (Ch 4 - Part 1/3) #aiagents #python",
       "status": "pending",
-      "youtube_id": null
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "robotic arm interacting with digital software interface",
+          "narration": "A standard chatbot can only output text, which means it cannot check live stock prices, query your database, or send an email on its own. An AI Agent bridges that gap by pairing an LLM brain with executable Python functions called Tools."
+        },
+        {
+          "visual_query": "python function signature with docstring on screen",
+          "narration": "When you register tools with an LLM, you pass JSON schemas describing each function name, purpose, and required arguments. The model never executes code directly—instead, when it needs external data, it outputs a structured tool-call object requesting a specific function."
+        },
+        {
+          "visual_query": "looping workflow diagram showing thought action observation",
+          "narration": "Your Python runtime intercepts that request, executes the real function locally, and feeds the return value back into the conversation history so the model can formulate its final answer. In Part 2, we wire up the ReAct reasoning loop for multi-step tasks."
+        }
+      ]
     },
     {
       "chapter": 4,
-      "part": 8,
-      "title": "Embeddings: Turning Meanings into Mathematical Coordinates",
+      "part": 2,
+      "title": "The ReAct Pattern: Teaching AI Agents to Plan & Debug (Ch 4 - Part 2/3) #agents #coding",
       "status": "pending",
-      "youtube_id": null
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "flowchart showing iterative reasoning and execution steps",
+          "narration": "Complex tasks rarely finish in a single tool call—an agent might need to search files, inspect an error, edit code, and re-run tests. The ReAct framework, standing for Reason and Act, structures this inside a continuous while-loop."
+        },
+        {
+          "visual_query": "terminal executing automated python script steps",
+          "narration": "On every iteration, the model writes an explicit Thought analyzing what it knows so far, picks an Action tool call, and pauses to read the Observation returned by your Python script. If a tool throws an error, the agent reads the traceback and self-corrects on the next turn."
+        },
+        {
+          "visual_query": "safety stop switch glowing red on control panel",
+          "narration": "To prevent runaway API bills from infinite loops, always wrap your ReAct loop with a hard max-iterations counter like ten steps and validate arguments before execution. In Part 3, see how Multi-Agent systems divide work across specialized AI workers."
+        }
+      ]
+    },
+    {
+      "chapter": 4,
+      "part": 3,
+      "title": "Multi-Agent Systems: Orchestrating AI Teams in Python (Ch 4 - Part 3/3) #multiagent #ai",
+      "status": "pending",
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "network of interconnected nodes collaborating on task",
+          "narration": "Stuffing thirty tools and massive instructions into a single prompt degrades LLM reasoning fast. Multi-Agent architectures solve this by splitting complex workflows across focused specialist agents—such as a Researcher, a Coder, and a Reviewer."
+        },
+        {
+          "visual_query": "supervisor node routing messages between worker agents",
+          "narration": "In a Supervisor pattern, a central router agent breaks down the user goal and delegates subtasks to worker agents, each equipped with its own clean system prompt and minimal toolset. Workers pass structured state objects back to the supervisor until quality checks pass."
+        },
+        {
+          "visual_query": "developer monitoring multi agent workflow execution",
+          "narration": "Frameworks like LangGraph and CrewAI let you build these deterministic state machines in pure Python with full human-in-the-loop checkpoints. Save Chapter 4 to build reliable agents, and subscribe for Chapter 5 on running AI locally for free."
+        }
+      ]
     },
     {
       "chapter": 5,
-      "part": 9,
-      "title": "Agentic AI: From Chatbots to Autonomous Workers",
+      "part": 1,
+      "title": "Run LLMs Locally For Free With Ollama & Python (Ch 5 - Part 1/3) #ollama #localllm",
       "status": "pending",
-      "youtube_id": null
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "developer frustrated looking at expensive cloud billing page",
+          "narration": "Burning through cloud API credits just to test prompts or process private data is completely unnecessary today. With open-weight models like Llama, Qwen, and DeepSeek, you can run fast, capable LLMs directly on your own laptop with zero internet and total privacy."
+        },
+        {
+          "visual_query": "command prompt running ollama model download",
+          "narration": "Ollama makes local deployment effortless by packaging model weights, quantization, and GPU acceleration into a single lightweight server running on localhost port 11434. Install Ollama, open your terminal, and type 'ollama run qwen2.5-coder' to start chatting in seconds."
+        },
+        {
+          "visual_query": "python script connecting to localhost port 11434",
+          "narration": "Best of all, Ollama exposes an OpenAI-compatible endpoint locally. Simply point the standard Python OpenAI client base_url to localhost 11434/v1, and your existing code runs completely free. In Part 2, learn how Quantization squeezes huge models onto regular consumer GPUs."
+        }
+      ]
     },
     {
       "chapter": 5,
-      "part": 10,
-      "title": "Tool Use: Giving AI Hands and Feet (API Integrations)",
+      "part": 2,
+      "title": "Quantization Explained: Run 70B Models on Consumer GPUs (Ch 5 - Part 2/3) #gpu #ai",
       "status": "pending",
-      "youtube_id": null
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "graphics card hardware closeup with glowing cooling fans",
+          "narration": "A raw seventy-billion parameter model stored in sixteen-bit floating-point precision requires over one hundred and forty gigabytes of VRAM—far beyond any consumer graphics card. Quantization compresses those weights so massive models fit comfortably on everyday hardware."
+        },
+        {
+          "visual_query": "high resolution grid compressing into compact blocks",
+          "narration": "Instead of storing every weight as a sixteen-bit decimal, quantization formats like GGUF and AWQ round those numbers down to four-bit integers. This slashes memory footprint by nearly seventy-five percent and dramatically speeds up token generation because less data moves across GPU memory."
+        },
+        {
+          "visual_query": "benchmark chart comparing model accuracy and speed",
+          "narration": "Surprisingly, four-bit quantization preserves roughly ninety-eight percent of the original model reasoning accuracy while cutting hardware requirements in four. Always look for Q4_K_M tags when downloading GGUF models. In Part 3, learn how LoRA fine-tunes models on your custom style."
+        }
+      ]
+    },
+    {
+      "chapter": 5,
+      "part": 3,
+      "title": "Fine-Tuning LLMs With LoRA on a Single GPU (Ch 5 - Part 3/3) #finetuning #python",
+      "status": "pending",
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "neural network with small highlighted adapter layers",
+          "narration": "Updating all eight billion parameters during full fine-tuning requires massive multi-GPU clusters and risks erasing the model's general knowledge. Low-Rank Adaptation, or LoRA, solves this by freezing the original model weights completely."
+        },
+        {
+          "visual_query": "two small matrices multiplying next to a large frozen matrix",
+          "narration": "Instead of modifying giant weight matrices, LoRA injects tiny trainable adapter matrices alongside existing attention layers. Because you only train less than one percent of total parameters, VRAM usage drops dramatically and training finishes in minutes instead of days."
+        },
+        {
+          "visual_query": "developer exporting trained lora adapter weights",
+          "narration": "Using libraries like Unsloth and Hugging Face PEFT, you can fine-tune a custom model on a single consumer GPU and export a tiny fifty-megabyte adapter file. Save Chapter 5 to master local AI, and subscribe for Chapter 6 on AI Automation pipelines."
+        }
+      ]
     },
     {
       "chapter": 6,
-      "part": 11,
-      "title": "Transformers Under the Hood: The Attention Mechanism",
+      "part": 1,
+      "title": "Build Self-Healing Python Web Scrapers With LLMs (Ch 6 - Part 1/3) #automation #python",
       "status": "pending",
-      "youtube_id": null
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "programmer looking at red css selector error in terminal",
+          "narration": "Every Python developer knows the frustration of building a clean Playwright or BeautifulSoup scraper, only for a website to tweak one CSS class name overnight and break your entire pipeline. Hardcoded XPath selectors are the weakest link in web automation."
+        },
+        {
+          "visual_query": "html code snippet transforming into clean json object",
+          "narration": "We can make scrapers self-healing by wrapping our primary CSS selector inside a try-except fallback. When a selector returns None, our script strips out heavy script and style tags from the DOM and passes the cleaned HTML snippet to a local LLM."
+        },
+        {
+          "visual_query": "automated cache file updating on server screen",
+          "narration": "Using Pydantic structured outputs, the model locates the updated element, validates the new selector against the live page, and saves it to a local JSON cache so future runs execute at millisecond speed. In Part 2, build automated Vision pipelines that read screenshots."
+        }
+      ]
     },
     {
       "chapter": 6,
-      "part": 12,
-      "title": "Tokens and Context Windows: The Memory of AI",
+      "part": 2,
+      "title": "Extract Data From Any PDF or Invoice Using Vision LLMs (Ch 6 - Part 2/3) #ocr #aidev",
       "status": "pending",
-      "youtube_id": null
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "scanned invoice document turning into structured digital table",
+          "narration": "Traditional OCR tools like Tesseract dump raw text into a messy wall of words, completely destroying table columns, checkboxes, and multi-column invoice layouts. Vision-Language Models solve this by inspecting document pages visually just like a human accountant."
+        },
+        {
+          "visual_query": "python script converting pdf pages to base64 images",
+          "narration": "Convert each PDF page into a high-resolution PNG using PyMuPDF, encode it as base64, and send it alongside a strict Pydantic schema to a multimodal model like Qwen-VL or GPT-4o. Because the model sees spatial alignment, it maps line items to exact prices accurately."
+        },
+        {
+          "visual_query": "clean database rows populating automatically from documents",
+          "narration": "You get validated JSON ready to insert straight into PostgreSQL or Google Sheets without fragile regex rules. In Part 3, learn how to deploy your Python AI scripts to run automatically every day on GitHub Actions for free."
+        }
+      ]
     },
     {
-      "chapter": 7,
-      "part": 13,
-      "title": "Building Complex Workflows with LangGraph",
+      "chapter": 6,
+      "part": 3,
+      "title": "Automate Python AI Scripts Free With GitHub Actions (Ch 6 - Part 3/3) #github #devops",
       "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": 7,
-      "part": 14,
-      "title": "Multi-Agent Systems: Orchestrating an AI Team",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": 8,
-      "part": 15,
-      "title": "Fine-Tuning vs. RAG: When to Teach vs. When to Show",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": 8,
-      "part": 16,
-      "title": "Reinforcement Learning: The Art of Learning by Trial and Error",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": 9,
-      "part": 17,
-      "title": "Designing Scalable AI Architecture for Production",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": 9,
-      "part": 18,
-      "title": "Evaluating AI Performance: Metrics Beyond Accuracy",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": 10,
-      "part": 19,
-      "title": "AI Ethics and Guardrails: Keeping the Genie in the Bottle",
-      "status": "pending",
-      "youtube_id": null
-    },
-    {
-      "chapter": 10,
-      "part": 20,
-      "title": "The Future: Where to Go From Here as an AI Developer",
-      "status": "pending",
-      "youtube_id": null
+      "youtube_id": null,
+      "youtube_ids": [],
+      "scenes": [
+        {
+          "visual_query": "github actions workflow green checkmarks running on schedule",
+          "narration": "Keeping your personal laptop awake twenty-four-seven or paying monthly cloud server fees just to run daily Python automation scripts is completely unnecessary. GitHub Actions gives you free Linux runners that execute your code automatically on a cron schedule."
+        },
+        {
+          "visual_query": "yaml workflow file showing cron schedule and secrets",
+          "narration": "Create a workflow YAML file inside dot-github slash workflows, define an 'on schedule cron' trigger, and store your API keys safely inside encrypted GitHub Repository Secrets. On every trigger, GitHub spins up a fresh Ubuntu container, installs your requirements, and runs your script."
+        },
+        {
+          "visual_query": "developer smiling watching automated pipeline complete",
+          "narration": "You can even commit updated state JSON files back to your repository automatically so your pipeline remembers its progress across runs. Save this entire 6-Chapter AI Engineering series, and subscribe for daily practical Python and AI builds."
+        }
+      ]
     }
   ]
 }
