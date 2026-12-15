@@ -16,8 +16,13 @@
       "chapter": 1,
       "part": 2,
       "title": "The Brain of AI: How Neural Networks Mimic Our Own",
-      "status": "pending",
-      "youtube_id": null
+      "status": "complete",
+      "youtube_id": null,
+      "youtube_ids": [
+        "oMp-s7ikMM0",
+        "-jyQEEF68kE",
+        "wBksCFiWN4Y"
+      ]
     },
     {
       "chapter": 2,
