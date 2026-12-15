@@ -3,279 +3,147 @@
     {
       "chapter": 1,
       "part": 1,
-      "title": "Stop Paying For OpenAI APIs! Build Local AI Agents (Part 1/3) #ai #python",
-      "status": "pending",
+      "title": "I Saved My First $100k by 22: The Exact Strategy I Used",
+      "status": "complete",
       "youtube_id": null,
-      "youtube_ids": [],
-      "scenes": [
-        {
-          "visual_query": "developer looking frustrated at computer billing screen",
-          "narration": "If you are still paying twenty dollars a month or burning through OpenAI API credits just to test your AI scripts, stop right now. You can run powerful open-source models locally on your own laptop for free, with zero internet required and full data privacy."
-        },
-        {
-          "visual_query": "terminal command line code running dark screen",
-          "narration": "Here is how the architecture works. Instead of sending your prompts to a cloud server, we use a lightweight runtime engine called Ollama. Ollama wraps weights, configuration, and GPU acceleration into a single local server running on localhost port 11434."
-        },
-        {
-          "visual_query": "python programming code editor close up",
-          "narration": "Step one is simple. Download Ollama for Windows or Mac, open your terminal, and type: ollama run llama3.2. Within about two minutes, you have a fast, capable LLM running directly on your hardware. Now, how do we connect this local brain to a real Python agent that can read files and run code? Watch Part 2 right now."
-        }
+      "youtube_ids": [
+        "epWaL9o9BnM",
+        "51LOhpzVTF8",
+        "LaV9NzrvUjI"
       ]
     },
     {
       "chapter": 1,
       "part": 2,
-      "title": "Connect Local AI To Python In 10 Lines of Code (Part 2/3) #coding #ai",
+      "title": "Stop Saving in a Bank: Why Your Cash Is Actually Losing Value",
       "status": "pending",
-      "youtube_id": null,
-      "youtube_ids": [],
-      "scenes": [
-        {
-          "visual_query": "software engineer typing python code fast",
-          "narration": "Now that your local LLM is running via Ollama, let us wire it into Python so it actually does useful work instead of just chatting. The best part? You do not even need a complex new library. Ollama exposes an OpenAI-compatible endpoint right on your machine."
-        },
-        {
-          "visual_query": "clean python script screen showing api client",
-          "narration": "First, install the standard openai package using pip install openai. Next, initialize your client by setting the base_url parameter to http://localhost:11434/v1, and set the api_key to any dummy string like ollama. That single line redirects all your Python calls away from paid servers straight to your local GPU."
-        },
-        {
-          "visual_query": "ai workflow automation diagram futuristic",
-          "narration": "You can now pass system prompts, enforce structured JSON outputs, and loop responses at zero cost per token. But a real AI agent needs tools to take action on your computer. In Part 3, I will show you how to give this local model function-calling powers."
-        }
-      ]
+      "youtube_id": null
     },
     {
       "chapter": 1,
       "part": 3,
-      "title": "Give Your Local AI Agent Real Tools & Memory (Part 3/3) #aidev #python",
+      "title": "The 'Lazy' Investing Strategy That Beats 90% of Wall Street Pros",
       "status": "pending",
-      "youtube_id": null,
-      "youtube_ids": [],
-      "scenes": [
-        {
-          "visual_query": "cyberpunk data processing screen code",
-          "narration": "In the final part of building your free local AI agent, we give the model hands. A plain language model only outputs text, but when you attach Python functions as tools, it can search your folders, scrape websites, or automate your daily workflow."
-        },
-        {
-          "visual_query": "programmer debugging code on dual monitors",
-          "narration": "Define a clean Python function with clear type hints and a docstring explaining what it does. Pass that function inside the tools array of your chat completion request. When the user asks a question, the local model outputs a structured JSON tool call telling Python which function to execute and with what arguments."
-        },
-        {
-          "visual_query": "excited developer celebrating successful code run",
-          "narration": "Your script runs the function locally, feeds the result back to the model, and gets the final answer—all offline and completely free. Save Chapter 1 so you do not lose the setup, and subscribe for Chapter 2 where we give this agent private PDF memory."
-        }
-      ]
+      "youtube_id": null
+    },
+    {
+      "chapter": 1,
+      "part": 4,
+      "title": "How I Boosted My Credit Score 150 Points in 6 Months (Legally)",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 1,
+      "part": 5,
+      "title": "Debt Trap: 5 Purchases That Are Keeping You Poor Forever",
+      "status": "pending",
+      "youtube_id": null
     },
     {
       "chapter": 2,
       "part": 1,
-      "title": "Chat With Your Private PDFs Offline Using Python (Part 1/3) #rag #python",
+      "title": "Side Hustle Reality Check: Which Ones Actually Make $100/Hour?",
       "status": "pending",
-      "youtube_id": null,
-      "youtube_ids": [],
-      "scenes": [
-        {
-          "visual_query": "stack of digital documents feeding into ai pipeline",
-          "narration": "Uploading sensitive company contracts, codebases, or personal notes to cloud chatbots is a major privacy risk. With Retrieval-Augmented Generation, or RAG, you can let your local Ollama model search and answer questions directly from thousands of private PDFs offline."
-        },
-        {
-          "visual_query": "text breaking into glowing digital blocks on screen",
-          "narration": "Instead of stuffing an entire hundred-page document into one prompt, we slice your files into small overlapping paragraphs of roughly five hundred characters. Each chunk gets passed through a local embedding model like nomic-embed-text inside Ollama to turn sentences into semantic number vectors."
-        },
-        {
-          "visual_query": "database search retrieving top matching text chunks",
-          "narration": "Those vectors are saved locally on your hard drive inside ChromaDB with zero cloud setup. When you ask a question, Python finds the three closest matching paragraphs in milliseconds. In Part 2, we wire ChromaDB and Ollama together in clean Python code."
-        }
-      ]
+      "youtube_id": null
     },
     {
       "chapter": 2,
       "part": 2,
-      "title": "Build a Local RAG Pipeline in 25 Lines of Python (Part 2/3) #chromadb #aidev",
+      "title": "Compound Interest Explained: How to Turn $500 Into $1 Million",
       "status": "pending",
-      "youtube_id": null,
-      "youtube_ids": [],
-      "scenes": [
-        {
-          "visual_query": "developer typing python code in dark mode ide",
-          "narration": "To build your offline document brain, install chromadb and pypdf using pip, and pull nomic-embed-text in Ollama. Initialize a persistent Chroma client pointing to a local folder so your indexed knowledge stays saved even after you reboot your laptop."
-        },
-        {
-          "visual_query": "json data structure scrolling on computer screen",
-          "narration": "Extract text from each PDF page, add the chunks into a Chroma collection, and run collection dot query whenever a user types a question. Chroma automatically embeds your query and returns the exact source paragraphs with matching page metadata."
-        },
-        {
-          "visual_query": "prompt template combining context and user question",
-          "narration": "Inject those retrieved snippets into your local Llama system prompt and instruct the model to cite only the provided text. This keeps answers grounded in your actual files. In Part 3, fix the biggest mistake that breaks local RAG accuracy."
-        }
-      ]
+      "youtube_id": null
     },
     {
       "chapter": 2,
       "part": 3,
-      "title": "Fix Hallucinations in Local RAG With Smart Chunking (Part 3/3) #llm #coding",
+      "title": "Roth IRA vs. 401k: The Secret to Tax-Free Retirement Wealth",
       "status": "pending",
-      "youtube_id": null,
-      "youtube_ids": [],
-      "scenes": [
-        {
-          "visual_query": "magnifying glass scanning rows of code and numbers",
-          "narration": "Most beginner RAG scripts fail because naive character splitting cuts right through the middle of sentences, tables, or Python functions—destroying context before embeddings are even generated. Recursive character splitting fixes this by breaking text cleanly at paragraph and sentence boundaries."
-        },
-        {
-          "visual_query": "sorting algorithm reordering cards by relevance score",
-          "narration": "Usually, including a ten to fifteen percent chunk overlap keeps key facts spanning two paragraphs intact across both chunks. Additionally, set your local model temperature to zero so it stops guessing when an answer is missing from your files."
-        },
-        {
-          "visual_query": "clean analytics dashboard showing high accuracy metrics",
-          "narration": "Combine overlapping recursive chunks with strict source citations, and your offline assistant rivals paid enterprise search tools. Save Chapter 2 for your next local AI build, and subscribe for Chapter 3 on Self-Healing Python Web Scrapers."
-        }
-      ]
+      "youtube_id": null
+    },
+    {
+      "chapter": 2,
+      "part": 4,
+      "title": "The 'Invisible' Tax on Your Income You Don't Know About",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 2,
+      "part": 5,
+      "title": "How to Automate Your Finances So You Never Worry About Money Again",
+      "status": "pending",
+      "youtube_id": null
     },
     {
       "chapter": 3,
       "part": 1,
-      "title": "Build Self-Healing Python Scrapers With Local AI (Part 1/3) #automation #python",
+      "title": "Credit Cards: The Only 3 You Need to Build Massive Credit",
       "status": "pending",
-      "youtube_id": null,
-      "youtube_ids": [],
-      "scenes": [
-        {
-          "visual_query": "frustrated programmer looking at red error logs on monitor",
-          "narration": "Every Python developer knows the pain of writing a clean Playwright or BeautifulSoup scraper, only for a target website to tweak a single CSS class name overnight and crash your entire pipeline. Hardcoded XPath selectors are the weakest link in web automation."
-        },
-        {
-          "visual_query": "html code snippet transforming into clean json object",
-          "narration": "We can make scrapers self-healing by wrapping our primary CSS selector inside a try-except fallback. When a selector returns None, our script strips out heavy script, style, and SVG tags from the DOM and feeds the cleaned HTML snippet to our local Ollama model."
-        },
-        {
-          "visual_query": "automated cache file updating on server screen",
-          "narration": "Instead of breaking at two in the morning, your scraper reads the updated page structure like a human developer and recovers automatically. In Part 2, I will show you the exact Pydantic fallback function that extracts structured JSON cleanly."
-        }
-      ]
+      "youtube_id": null
     },
     {
       "chapter": 3,
       "part": 2,
-      "title": "Code the Self-Healing Scraper Fallback in Python (Part 2/3) #coding #aidev",
+      "title": "I Stopped Buying Coffee: Here\u2019s How Much I Actually Saved",
       "status": "pending",
-      "youtube_id": null,
-      "youtube_ids": [],
-      "scenes": [
-        {
-          "visual_query": "close up of clean python functions on dark screen",
-          "narration": "To wire up the self-healing fallback, define a Pydantic BaseModel specifying the exact fields you need, such as product title, price as a float, and stock availability. Pass this schema into your local OpenAI-compatible Ollama client using the response format parameter."
-        },
-        {
-          "visual_query": "green checkmark validated json payload on terminal",
-          "narration": "Constrained decoding forces your local model to return valid, type-safe JSON matching your Pydantic fields without conversational filler or broken brackets. Even if a site redesigns its entire product card layout, your Python parser still receives clean objects."
-        },
-        {
-          "visual_query": "automated server workflow terminal running fast",
-          "narration": "Running an LLM fallback works reliably, though parsing raw HTML on every single page adds a couple seconds of latency. In Part 3, learn how to cache the AI-discovered CSS selector so subsequent scrapes run at millisecond speed."
-        }
-      ]
+      "youtube_id": null
     },
     {
       "chapter": 3,
       "part": 3,
-      "title": "Cache AI-Discovered Selectors for Zero-Latency Scraping (Part 3/3) #python #automation",
+      "title": "Index Funds vs. Individual Stocks: Stop Gambling With Your Future",
       "status": "pending",
-      "youtube_id": null,
-      "youtube_ids": [],
-      "scenes": [
-        {
-          "visual_query": "high speed data fiber optics glowing lines",
-          "narration": "To make your self-healing scraper fast enough for production, ask your local LLM to return the new CSS selector string itself rather than just the scraped text values. That way, the model only acts as an emergency repair engineer."
-        },
-        {
-          "visual_query": "database key value cache architecture visualization",
-          "narration": "Once Ollama identifies the updated class name or data attribute, validate it immediately against the live page using Playwright query selector. If it extracts valid data, save that selector string into a local JSON or SQLite cache keyed by domain name."
-        },
-        {
-          "visual_query": "happy software engineer reviewing clean dashboard metrics",
-          "narration": "Every future run reads straight from your cached selector in milliseconds, invoking local AI only when the website changes its layout again. Save Chapter 3 for your scraping toolkit, and subscribe for Chapter 4 on Autonomous ReAct AI Agents."
-        }
-      ]
+      "youtube_id": null
+    },
+    {
+      "chapter": 3,
+      "part": 4,
+      "title": "How to Escape the 'Middle-Class' Rat Race (Step-by-Step)",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 3,
+      "part": 5,
+      "title": "Emergency Funds: Why You Need 6 Months of Expenses Right Now",
+      "status": "pending",
+      "youtube_id": null
     },
     {
       "chapter": 4,
       "part": 1,
-      "title": "Build a ReAct AI Agent Loop From Scratch in Python (Part 1/3) #aiagents #python",
+      "title": "The Psychology of Spending: Why You\u2019re Programmed to Go Broke",
       "status": "pending",
-      "youtube_id": null,
-      "youtube_ids": [],
-      "scenes": [
-        {
-          "visual_query": "flowchart showing iterative reasoning and execution steps",
-          "narration": "Most developers think building an autonomous AI agent requires heavy frameworks with thousands of lines of abstraction. In reality, the core engine behind modern coding and research agents is a simple twenty-line Python while-loop called the ReAct pattern."
-        },
-        {
-          "visual_query": "terminal executing automated python script steps",
-          "narration": "ReAct stands for Reason and Act. Instead of answering in one shot, the model enters an iterative loop: it writes a Thought analyzing the goal, picks an Action tool to run, and pauses while your Python code executes that tool locally."
-        },
-        {
-          "visual_query": "developer debugging python loop in dark mode editor",
-          "narration": "Your script appends the tool output back into the message list as an Observation and calls the model again until the task is solved. In Part 2, we add a safety guardrail and working memory so your agent does not get stuck in infinite loops."
-        }
-      ]
+      "youtube_id": null
     },
     {
       "chapter": 4,
       "part": 2,
-      "title": "Stop AI Agents From Infinite Loops & Hallucinated Commands (Part 2/3) #agents #coding",
+      "title": "Dividend Investing: Can You Really Live Off Passive Income?",
       "status": "pending",
-      "youtube_id": null,
-      "youtube_ids": [],
-      "scenes": [
-        {
-          "visual_query": "safety stop switch glowing red on control panel",
-          "narration": "When an autonomous agent hits a tricky bug or an empty search result, it often repeats the exact same failed tool call ten times in a row. Left unchecked, this burns through compute and stalls your entire automation pipeline."
-        },
-        {
-          "visual_query": "clean python dictionary tracking execution history",
-          "narration": "Fix this by tracking a hash of every tool name plus arguments inside a Python set. If the agent tries calling the exact same tool with identical inputs twice, inject a system hint forcing it to try a different strategy or ask the user."
-        },
-        {
-          "visual_query": "security lock icon glowing over terminal code",
-          "narration": "Wrap every loop with a strict max-iterations limit like eight steps, and whitelist allowed shell or file paths before execution. In Part 3, see how to connect multiple specialist agents together using LangGraph."
-        }
-      ]
+      "youtube_id": null
     },
     {
       "chapter": 4,
       "part": 3,
-      "title": "Orchestrate Multi-Agent Teams in Python With LangGraph (Part 3/3) #langgraph #aidev",
+      "title": "How to Negotiate Your Salary and Increase Your Wealth Instantly",
       "status": "pending",
-      "youtube_id": null,
-      "youtube_ids": [],
-      "scenes": [
-        {
-          "visual_query": "network of interconnected nodes collaborating on task",
-          "narration": "Giving a single prompt twenty tools and conflicting instructions degrades reasoning fast. Multi-Agent systems solve this by splitting complex workflows across focused specialist nodes—like a Researcher, a Python Coder, and a Code Reviewer."
-        },
-        {
-          "visual_query": "supervisor node routing messages between worker agents",
-          "narration": "Using LangGraph, you define a shared TypedDict state object and connect each agent as a graph node with conditional edges. The Coder writes a script, routes it to the Reviewer node to run unit tests, and loops back only if tests fail."
-        },
-        {
-          "visual_query": "developer monitoring multi agent workflow execution",
-          "narration": "This deterministic state machine gives you full visibility, checkpointing, and human approval pauses before anything touches production. Save Chapter 4 to build reliable multi-agent workflows, and subscribe for Chapter 5 on Vision AI Document Extraction."
-        }
-      ]
+      "youtube_id": null
     },
     {
-      "chapter": 5,
-      "part": 1,
-      "title": "Extract Data From Messy PDFs & Invoices With Vision AI (Part 1/3) #ocr #python",
+      "chapter": 4,
+      "part": 4,
+      "title": "The Truth About Student Loans: Pay Them Off or Invest?",
       "status": "pending",
-      "youtube_id": null,
-      "youtube_ids": [],
-      "scenes": [
-        {
-          "visual_query": "scanned invoice document turning into structured digital table",
-          "narration": "Traditional OCR tools like Tesseract dump scanned documents into a messy wall of raw text, scrambling multi-column tables, handwritten notes, and checkboxes. Multimodal Vision-Language Models solve this by inspecting document pages visually just like a human analyst."
-        },
-        {
-          "visual_query": "python script converting pdf pages to base64 images",
-          "narration": "Using PyMuPDF, you can render any PDF page into a crisp PNG image in three lines of Python, encode it as base64, and send it to a local vision model like Llama 3.2 Vision or Qwen2.5-VL inside Ollama
+      "youtube_id": null
+    },
+    {
+      "chapter": 4,
+      "part": 5,
+      "title": "Wealth Blueprint: Your Roadmap to Financial Freedom in 2025",
+      "status": "pending",
+      "youtube_id": null
+    }
+  ]
+}
