@@ -279,7 +279,7 @@ def generate_lesson_content(lesson_title):
 
     Return ONLY valid JSON with:
 1. "long_form_slides": 8 slide objects with "title", "content", and "visual_query".
-2. "short_form_highlight": Punchy 22-word hook for a YouTube Short.
+2. "short_form_highlight": Complete, punchy 85-110 word spoken script (30-40 seconds) explaining the AI tool/trick with a hook, real example, and quick takeaway.
 3. "hashtags": 6 trending AI & tech hashtags ("#AI #AITools #TechTips #ChatGPT #Coding #Shorts").
     """
     response = client.models.generate_content(model='gemini-3.1-flash-lite', contents=prompt)
