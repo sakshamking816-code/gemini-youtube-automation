@@ -2,9 +2,12 @@ name: Autonomous AI Shorts Generator
 
 on:
   schedule:
-    - cron: '0 17 * * *'
-    - cron: '0 23 * * *'
-  workflow_dispatch:
+    # GitHub UTC time use karta hai (IST = UTC + 5:30)
+    # 06:30 UTC = 12:00 PM IST (Subah 12 baje)
+    - cron: '30 6 * * *'
+    # 13:30 UTC = 7:00 PM IST (Shaam 7 baje)
+    - cron: '30 13 * * *'
+  workflow_dispatch: # Manual test karne ke liye button
 
 concurrency:
   group: ${{ github.workflow }}
