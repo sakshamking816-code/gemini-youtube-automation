@@ -64,8 +64,13 @@
       "chapter": 2,
       "part": 1,
       "title": "Build a Full Python Script in 30 Seconds with AI",
-      "status": "pending",
-      "youtube_id": null
+      "status": "complete",
+      "youtube_id": null,
+      "youtube_ids": [
+        "D6k7NsGE0NY",
+        "078HnFZe-B0",
+        "nFJcqo38cr0"
+      ]
     },
     {
       "chapter": 2,
