@@ -88,8 +88,13 @@
       "chapter": 2,
       "part": 3,
       "title": "3 AI Automation Tricks That Save 5 Hours a Week",
-      "status": "pending",
-      "youtube_id": null
+      "status": "complete",
+      "youtube_id": null,
+      "youtube_ids": [
+        "3_78b3zLSH4",
+        "DQP5bo5zcLM",
+        "-Qm1djzUwok"
+      ]
     },
     {
       "chapter": 2,
