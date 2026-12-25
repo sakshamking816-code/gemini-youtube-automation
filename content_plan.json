@@ -112,8 +112,13 @@
       "chapter": 2,
       "part": 5,
       "title": "The One AI Framework Every Developer Should Learn Now",
-      "status": "pending",
-      "youtube_id": null
+      "status": "complete",
+      "youtube_id": null,
+      "youtube_ids": [
+        "jCPQWcoiJx4",
+        "07Mqes9l808",
+        "K9DVwV7Rc34"
+      ]
     }
   ]
 }
