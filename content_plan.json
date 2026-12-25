@@ -2,123 +2,148 @@
   "lessons": [
     {
       "chapter": 1,
-      "part": 1,
-      "title": "Stop Writing Prompts Wrong: The 3-Word AI Fix",
+      "part": 11,
+      "title": "Claude 3.5 Sonnet vs GPT-4o: Which One Actually Writes Better Code?",
       "status": "complete",
       "youtube_id": null,
       "youtube_ids": [
-        "Kqkv3zL1nlY",
-        "HY5OGWOWPR4",
-        "UfmadMKHHLw"
+        "ccynYKIbGGQ",
+        "w4M-CDgYUUo",
+        "-dc1F4A5p30"
       ]
     },
     {
       "chapter": 1,
-      "part": 2,
-      "title": "5 Secret ChatGPT Hacks Most Developers Miss",
-      "status": "complete",
-      "youtube_id": null,
-      "youtube_ids": [
-        "9M26jgLjyCc",
-        "T4sKR851cvs",
-        "qYVQPafcE8U"
-      ]
+      "part": 12,
+      "title": "The 'System Prompt' Hack That Stops ChatGPT From Being Lazy",
+      "status": "pending",
+      "youtube_id": null
     },
     {
       "chapter": 1,
-      "part": 3,
-      "title": "How to Code 10x Faster Using AI Autocomplete",
-      "status": "complete",
-      "youtube_id": null,
-      "youtube_ids": [
-        "okIP1VkruAg",
-        "EYWPnSbjvU4",
-        "8eUH4aPe9Zc"
-      ]
+      "part": 13,
+      "title": "Turn Any Website Into An API Without Writing A Line Of Code",
+      "status": "pending",
+      "youtube_id": null
     },
     {
       "chapter": 1,
-      "part": 4,
-      "title": "The Hidden AI Tool That Fixes Any Bug in Seconds",
-      "status": "complete",
-      "youtube_id": null,
-      "youtube_ids": [
-        "L5rSsKz4lAg",
-        "gdihyvmirkM",
-        "xJ8n3l7kJTM"
-      ]
+      "part": 14,
+      "title": "5 Browser Extensions That Give You Superpowers in Claude/ChatGPT",
+      "status": "pending",
+      "youtube_id": null
     },
     {
       "chapter": 1,
-      "part": 5,
-      "title": "Stop Paying for AI Subscriptions: Free Alternatives",
-      "status": "complete",
-      "youtube_id": null,
-      "youtube_ids": [
-        "ZnPEuj4nqas",
-        "DMT-7QdWSnQ",
-        "NYTZcFrk51s"
-      ]
+      "part": 15,
+      "title": "Automate Your Entire Email Workflow With These 3 AI Agents",
+      "status": "pending",
+      "youtube_id": null
     },
     {
-      "chapter": 2,
-      "part": 1,
-      "title": "Build a Full Python Script in 30 Seconds with AI",
-      "status": "complete",
-      "youtube_id": null,
-      "youtube_ids": [
-        "D6k7NsGE0NY",
-        "078HnFZe-B0",
-        "nFJcqo38cr0"
-      ]
+      "chapter": 1,
+      "part": 16,
+      "title": "The 'Reverse Prompt' Technique: Make AI Learn Your Coding Style",
+      "status": "pending",
+      "youtube_id": null
     },
     {
-      "chapter": 2,
-      "part": 2,
-      "title": "Why Your Gemini Prompts Give Bad Answers (And the Fix)",
-      "status": "complete",
-      "youtube_id": null,
-      "youtube_ids": [
-        "ccVBC9s3O84",
-        "6uF1_jZ-LNA",
-        "ma31Qu6Q-1M"
-      ]
+      "chapter": 1,
+      "part": 17,
+      "title": "Stop Downloading Python Libraries: Let AI Handle Your Environment",
+      "status": "pending",
+      "youtube_id": null
     },
     {
-      "chapter": 2,
-      "part": 3,
-      "title": "3 AI Automation Tricks That Save 5 Hours a Week",
-      "status": "complete",
-      "youtube_id": null,
-      "youtube_ids": [
-        "3_78b3zLSH4",
-        "DQP5bo5zcLM",
-        "-Qm1djzUwok"
-      ]
+      "chapter": 1,
+      "part": 18,
+      "title": "How to Build a Custom AI Search Engine for Your Own Documents",
+      "status": "pending",
+      "youtube_id": null
     },
     {
-      "chapter": 2,
-      "part": 4,
-      "title": "How to Turn One Prompt Into a Working Web App",
-      "status": "complete",
-      "youtube_id": null,
-      "youtube_ids": [
-        "uTwI-UiPIVU",
-        "sg3_RXktMnA",
-        "EEycr_o50mA"
-      ]
+      "chapter": 1,
+      "part": 19,
+      "title": "The Truth About AI Coding Assistants: Are They Actually Secure?",
+      "status": "pending",
+      "youtube_id": null
     },
     {
-      "chapter": 2,
-      "part": 5,
-      "title": "The One AI Framework Every Developer Should Learn Now",
-      "status": "complete",
-      "youtube_id": null,
-      "youtube_ids": [
-        "jCPQWcoiJx4",
-        "07Mqes9l808",
-        "K9DVwV7Rc34"
-      ]
+      "chapter": 1,
+      "part": 20,
+      "title": "Generate Professional UI/UX Designs Using Just Plain English",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 1,
+      "part": 21,
+      "title": "The Secret 'Chain-of-Thought' Prompting Hack for Complex Logic",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 1,
+      "part": 22,
+      "title": "Free AI Tools That Replace Your $50/mo SaaS Subscriptions",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 1,
+      "part": 23,
+      "title": "How to Fine-Tune Your Own LLM Without Buying A GPU",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 1,
+      "part": 24,
+      "title": "The Hidden 'Canvas' Feature In AI Tools You Are Ignoring",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 1,
+      "part": 25,
+      "title": "Mastering the Cursor Editor: The Ultimate AI Coding Setup",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 1,
+      "part": 26,
+      "title": "How To Run A Local LLM On A Budget Laptop",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 1,
+      "part": 27,
+      "title": "The 10-Minute AI Workflow To Scraping Any Data Source",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 1,
+      "part": 28,
+      "title": "Why Your AI Code Fails (And How To Force It To Review Itself)",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 1,
+      "part": 29,
+      "title": "3 AI Workflows To Build A Portfolio In A Single Weekend",
+      "status": "pending",
+      "youtube_id": null
+    },
+    {
+      "chapter": 1,
+      "part": 30,
+      "title": "The Future of Coding: Should You Learn Python or Prompt Engineering?",
+      "status": "pending",
+      "youtube_id": null
     }
   ]
 }
