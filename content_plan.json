@@ -28,8 +28,13 @@
       "chapter": 1,
       "part": 13,
       "title": "Turn Any Website Into An API Without Writing A Line Of Code",
-      "status": "pending",
-      "youtube_id": null
+      "status": "complete",
+      "youtube_id": null,
+      "youtube_ids": [
+        "a4t62ceKvyQ",
+        "sbQXsXTEvKs",
+        "YO0zYWWGncg"
+      ]
     },
     {
       "chapter": 1,
