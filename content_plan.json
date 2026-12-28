@@ -64,8 +64,13 @@
       "chapter": 1,
       "part": 16,
       "title": "The 'Reverse Prompt' Technique: Make AI Learn Your Coding Style",
-      "status": "pending",
-      "youtube_id": null
+      "status": "complete",
+      "youtube_id": null,
+      "youtube_ids": [
+        "z1CLrjne3Zc",
+        "NHlfuaRlCHg",
+        "MKHjTcXkvFQ"
+      ]
     },
     {
       "chapter": 1,
