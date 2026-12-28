@@ -76,8 +76,13 @@
       "chapter": 1,
       "part": 17,
       "title": "Stop Downloading Python Libraries: Let AI Handle Your Environment",
-      "status": "pending",
-      "youtube_id": null
+      "status": "complete",
+      "youtube_id": null,
+      "youtube_ids": [
+        "Cm5P-J6xmdU",
+        "AzliBXbF8N8",
+        "paG82aTANcE"
+      ]
     },
     {
       "chapter": 1,
