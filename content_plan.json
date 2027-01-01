@@ -124,8 +124,13 @@
       "chapter": 1,
       "part": 21,
       "title": "The Secret 'Chain-of-Thought' Prompting Hack for Complex Logic",
-      "status": "pending",
-      "youtube_id": null
+      "status": "complete",
+      "youtube_id": null,
+      "youtube_ids": [
+        "nbEs6HeBCNY",
+        "yyd9tG0H-s8",
+        "1p70q2V_fB8"
+      ]
     },
     {
       "chapter": 1,
